@@ -1,16 +1,20 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
+var catalog = builder.AddDotnetProject("catalog-api", "../EshopClaude.Catalog.Api/EshopClaude.Catalog.Api.csproj")
+    .WithHttpHealthCheck("/health");
+
+var ordering = builder.AddDotnetProject("ordering-api", "../EshopClaude.Ordering.Api/EshopClaude.Ordering.Api.csproj")
+    .WithHttpHealthCheck("/health");
+
+var basket = builder.AddDotnetProject("basket-api", "../EshopClaude.Basket.Api/EshopClaude.Basket.Api.csproj")
+    .WithHttpHealthCheck("/health")
+    .WithReference(catalog).WaitFor(catalog)
+    .WithReference(ordering).WaitFor(ordering);
+
 builder.AddDotnetProject("webfrontend", "../EshopClaude.Web/EshopClaude.Web.csproj")
     .WithExternalHttpEndpoints()
-    .WithHttpHealthCheck("/health");
-
-builder.AddDotnetProject("catalog-api", "../EshopClaude.Catalog.Api/EshopClaude.Catalog.Api.csproj")
-    .WithHttpHealthCheck("/health");
-
-builder.AddDotnetProject("basket-api", "../EshopClaude.Basket.Api/EshopClaude.Basket.Api.csproj")
-    .WithHttpHealthCheck("/health");
-
-builder.AddDotnetProject("ordering-api", "../EshopClaude.Ordering.Api/EshopClaude.Ordering.Api.csproj")
-    .WithHttpHealthCheck("/health");
+    .WithHttpHealthCheck("/health")
+    .WithReference(catalog).WithReference(basket).WithReference(ordering)
+    .WaitFor(catalog).WaitFor(basket).WaitFor(ordering);
 
 builder.Build().Run();

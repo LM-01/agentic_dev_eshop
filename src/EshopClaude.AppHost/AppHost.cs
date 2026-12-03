@@ -7,7 +7,8 @@ var orderDb   = postgres.AddDatabase("orderingdb");
 var cache     = builder.AddRedis("cache");
 
 var catalog = builder.AddDotnetProject("catalog-api", "../EshopClaude.Catalog.Api/EshopClaude.Catalog.Api.csproj")
-    .WithHttpHealthCheck("/health");
+    .WithHttpHealthCheck("/health")
+    .WithReference(catalogDb).WaitFor(catalogDb);
 
 var ordering = builder.AddDotnetProject("ordering-api", "../EshopClaude.Ordering.Api/EshopClaude.Ordering.Api.csproj")
     .WithHttpHealthCheck("/health");

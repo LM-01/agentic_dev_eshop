@@ -16,6 +16,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Before committing, the solution must build and `aspire run` must start every resource healthy.
 - The detailed scope lives in `_agenticdev/PROJECT.md` and the build order in `_agenticdev/PLAN.md`. Reference them, don't copy them.
 
+## Way of working
+
+The spec-driven delivery rules (branches, merges, the per-spec cycle, session hygiene) live in this file:
+
+@_agenticdev/WOW.md
+
 ## Commands
 
 ```bash

@@ -1,0 +1,65 @@
+# EShopClaude — Way of Working
+
+How the team and Claude Code deliver work on this repository. Scope is in `PROJECT.md`, build order in `PLAN.md`, repo rules in `CLAUDE.md`.
+
+## Principles
+- One spec is one sub-feature, one feature branch, one merge to main.
+- A spec changes exactly one microservice and its own AppHost registration.
+- main always builds and runs. Every merge leaves a working solution.
+- Every spec is self-contained, so a fresh session only needs to read that one file.
+
+## Branches and merges
+- One spec is one feature branch, named `feature/<service>-<NN>-<short-name>`, branched from main.
+  - Example: `feature/catalog-01-products-endpoints`.
+- The spec is the first commit on the branch, before any code.
+- Merge into main with `git merge --no-ff`, then delete the branch.
+- Feature branches stay local and are never pushed.
+- No direct commits to main.
+
+## Folder layout
+```
+_agenticdev/
+  templates/spec-template.md        # every spec follows this
+  microservices/
+    README.md                       # status table for all specs
+    <service>/NN-<short-name>.md    # e.g. catalog/01-products-endpoints.md
+```
+- `<service>` is one of `catalog`, `basket`, `ordering`, `web`.
+- Specs are numbered per service (`01`, `02`, …) and never renumbered.
+- A dropped spec keeps its number and is marked Dropped in the status table.
+- Every spec follows `_agenticdev/templates/spec-template.md`.
+- `_agenticdev/microservices/README.md` holds the status table for all specs.
+
+## The cycle, per spec
+1. **Pick the next spec.**
+   - Lowest-numbered open spec in its service whose dependencies are all Done (see Ordering rules).
+2. **Create the feature branch from main.**
+   - `git switch main`, then `git switch -c feature/<service>-<NN>-<short-name>`.
+   - New spec: copy `_agenticdev/templates/spec-template.md` and fill in every section.
+   - Commit the spec file as the first commit.
+3. **Start a fresh Claude Code session.**
+   - `/clear` or a new session. Point it at the spec file only.
+4. **Plan in plan mode and approve the plan.**
+   - Claude reads the spec and proposes a plan; a human reviews and approves it.
+   - If the plan touches another service, stop and split or fix the spec.
+5. **Implement in auto mode.**
+   - Stay inside the spec's scope; note anything else as a follow-up, don't build it.
+6. **Verify manually.**
+   - Run the spec's Definition of Done: dashboard, HTTP checks, pgAdmin, browser, tests as listed.
+7. **Commit on the branch and merge to main.**
+   - Make the step 8 status edits first and include them in the branch's last commit, so main gets no direct commit.
+   - Then `git switch main` and `git merge --no-ff feature/<service>-<NN>-<short-name>`.
+8. **Mark the spec Done.**
+   - Status is Done in the spec file and in the `microservices/README.md` status table (committed in step 7).
+9. **Delete the feature branch.**
+   - `git branch -d feature/<service>-<NN>-<short-name>`.
+
+## Ordering rules
+- Specs run in number order inside a service.
+- A spec does not start until every spec it depends on is merged to main.
+- Each spec lists its dependencies (`<service>/NN`) in its header.
+
+## Session hygiene
+- One spec, one fresh session. Clear the context between specs.
+- Plan mode before implementing, and a human approves the plan.
+- Before any commit: `dotnet build` passes, `aspire run` starts every resource healthy, and the spec's Definition of Done passes.

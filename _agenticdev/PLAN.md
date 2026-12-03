@@ -3,8 +3,11 @@
 This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the spec") into build order. **It replaces the spec's §10 build order.** When the two disagree on order, follow this plan. When they disagree on design, follow the spec.
 
 ## How to use this plan
-- **One step = one feature branch = one PR.** Branch off `main`, which is where foundation work is committed (CLAUDE.md). Name branches `feature/<step-id>-<slug>`, e.g. `feature/1.1-remove-weather`. Each substep below lists its branch.
-- A step is done only when **all of its verification passes**. Merge it before starting the next step.
+- **One spec = one feature branch**, as set out in `WOW.md`.
+  - Branch from `main` and name the branch `feature/<service>-<NN>-<short-name>` after the spec file, e.g. `_agenticdev/microservices/catalog-api/01-product-schema.md` → `feature/catalog-api-01-product-schema`.
+  - Merge back with `git merge --no-ff`, then delete the branch. Feature branches stay local and are never pushed.
+- Steps 1.1–1.3 and 2.1 are done. They keep the `feature/<step-id>-<slug>` branch names they were built on, as history.
+- A spec is done only when **its whole Definition of Done passes**. Merge it before starting the next spec.
 - **Run these on every step, in addition to the step's own checks:**
   - **Build:** `dotnet build src/EshopClaude.sln` succeeds.
   - **Tests:** `dotnet test src/EshopClaude.sln` is green (Docker must be running once integration tests exist).
@@ -18,8 +21,8 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
 - Web's `Routes` component has no render mode set (per-page interactivity). The nav basket count needs the layout and pages to share one interactive circuit (see 5.1).
 
 ## Assumptions (override at approval if wrong)
-1. **Entities, DbContexts, `EnsureCreated` and the Catalog seed belong to Phase 2.** Phase 3 adds endpoints only. This way pgAdmin can show real schemas and seed data in Phase 2.
-2. **The Basket Redis store belongs to Phase 2.** Phase 3's Basket.Api covers only the endpoints that need nothing else (GET, PUT, DELETE line, DELETE basket). Add-to-cart (needs Catalog) and checkout (needs Ordering) are Phase 4.
+1. **Each service's schema, seed and Redis store are built in that service's own specs** (Phase 3), not in a separate data phase. Phase 2 provides only the infrastructure resources and client packages (2.1).
+2. **Basket.Api's calls to other services are Basket specs:** add to cart (Basket → Catalog) and checkout (Basket → Ordering) are in Phase 3, not in a separate phase.
 3. **API integration tests use `Aspire.Hosting.Testing`, starting in 1.3.** Each later API step adds tests that call the API through `CreateHttpClient("<resource>")`. Phase 6 adds Playwright on top of the same harness.
 4. No data volumes, so every `aspire run` and every test run starts with an empty Redis and freshly created databases.
 
@@ -73,7 +76,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
 
 ### 2.1 Infrastructure resources and client packages
 - **Branch:** `feature/2.1-data-resources`
-- **Scope:** AppHost infrastructure plus the Aspire client packages in the APIs. No service code (no DbContext, entities, seed, `AddNpgsqlDbContext` or `AddRedisClient`), and no `WithReference`/`WaitFor` between the APIs and these resources. That wiring belongs to 2.2–2.4.
+- **Scope:** AppHost infrastructure plus the Aspire client packages in the APIs. No service code (no DbContext, entities, seed, `AddNpgsqlDbContext` or `AddRedisClient`), and no `WithReference`/`WaitFor` between the APIs and these resources. That wiring belongs to the first spec of each service in Phase 3.
 - **Sub-steps** (all on this one branch)
   - **2.1.1 Hosting packages.** Add `Aspire.Hosting.PostgreSQL` and `Aspire.Hosting.Redis` (17.0.0) to the AppHost.
     *Check:* build passes.
@@ -89,142 +92,56 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
   - `aspire run`: postgres, catalogdb, orderingdb, cache and pgAdmin are running and healthy, and the 4 projects stay healthy.
   - pgAdmin opens from the dashboard already connected to the server, and lists `catalogdb` and `orderingdb`.
   - No data volumes: no new Docker volume after a run.
-  - The API env vars show no `ConnectionStrings__*` yet. This is expected, because the wiring comes in 2.2–2.4.
-
-### 2.2 Catalog schema and seed data
-- **Branch:** `feature/2.2-catalog-data`
-- **Tasks**
-  - In the AppHost, give `catalog-api` `.WithReference(catalogDb).WaitFor(catalogDb)` (spec §4). The client package was added in 2.1.
-  - Add the `Product` entity (`Id`, `Name`, `Description`, `Price` as decimal, `ImageUrl`) and `CatalogDbContext`, registered with `AddNpgsqlDbContext` against `catalogdb`.
-  - At startup, call `EnsureCreated()`. Then, only if the table is empty, seed 8 hard-coded products with `https://picsum.photos/seed/{id}/300/200` image URLs.
-  - Set the decimal precision for `Price`.
-- **Projects:** AppHost, Catalog.Api.
-- **Verify**
-  - Build passes.
-  - catalog-api env vars show `ConnectionStrings__catalogdb`, and catalog-api starts after catalogdb.
-  - pgAdmin shows the products table in `catalogdb` with exactly 8 rows.
-  - Restarting catalog-api from the dashboard still leaves 8 rows (the seed is idempotent).
-  - The catalog-api health check includes the database check and is green.
-  - Traces/logs show the EF Core commands at startup.
-
-### 2.3 Ordering schema
-- **Branch:** `feature/2.3-ordering-data`
-- **Tasks**
-  - In the AppHost, give `ordering-api` `.WithReference(orderDb).WaitFor(orderDb)` (spec §4). The client package was added in 2.1.
-  - Add the `Order` entity (`Id` as Guid, `CreatedAt` in UTC, customer fields, `Status`, `Lines`, `Total`), `OrderLine` (product snapshot, no FK to Catalog) and the `OrderStatus` enum (`Submitted`, `Processing`, `Shipped`, `Delivered`).
-  - Add `OrderingDbContext` and call `EnsureCreated()` at startup. No seed.
-  - Store the status as a readable string, and set the decimal precision for money.
-- **Projects:** AppHost, Ordering.Api.
-- **Verify**
-  - Build passes.
-  - ordering-api env vars show `ConnectionStrings__orderingdb`, and ordering-api starts after orderingdb.
-  - pgAdmin shows the order and order-line tables in `orderingdb`, empty.
-  - ordering-api is healthy.
-
-### 2.4 Basket Redis store
-- **Branch:** `feature/2.4-basket-store`
-- **Tasks**
-  - In the AppHost, give `basket-api` `.WithReference(cache).WaitFor(cache)`. Call `AddRedisClient("cache")`; the package was added in 2.1.
-  - Add the `Basket` / `BasketItem` records (`ProductId`, `Name`, `UnitPrice`, `Quantity`) with a computed total.
-  - Add a small basket store that loads, saves and deletes the JSON value under the fixed key `basket:demo`. A missing key means an empty basket.
-  - Put the pure basket rules (merge quantity on the same product, set quantity, remove line, total) where unit tests can reach them.
-- **Projects:** AppHost, Basket.Api, Tests.
-- **Verify**
-  - Build passes.
-  - basket-api env vars show `ConnectionStrings__cache`, and basket-api starts after cache.
-  - Unit tests cover merge, set quantity, remove and total.
-  - The dashboard shows basket-api healthy with the Redis health check green.
+  - The API env vars show no `ConnectionStrings__*` yet. This is expected, because the wiring comes in Phase 3 (`catalog-api/01`, `ordering-api/01`, `basket-api/01`).
 
 ---
 
 ## Phase 3 — Microservices
 
-### 3.1 Catalog.Api endpoints
-- **Branch:** `feature/3.1-catalog-api`
-- **Tasks**
-  - Add `GET /products` (all products) and `GET /products/{id}` (one product, or 404), with record DTOs.
-  - Add `EshopClaude.Catalog.Api.http` for manual checks.
-- **Projects:** Catalog.Api, Tests.
-- **Verify**
-  - Integration tests:
-    - `/products` returns 8 products with non-empty names and prices above 0.
-    - `/products/1` returns 200.
-    - `/products/9999` returns 404.
-  - HTTP check through the `.http` file.
-  - The dashboard trace for a request shows the HTTP span with a child database span.
+Each service is built as a series of small specs, one feature branch per spec (see `WOW.md`).
+- The specs under `_agenticdev/microservices/` are the single source of truth for each spec's scope, non-goals, branch name and Definition of Done.
+- Status is tracked in `_agenticdev/microservices/README.md`.
+- Integration and unit tests for every spec go in `tests/EshopClaude.Tests`.
 
-### 3.2 Ordering.Api endpoints
-- **Branch:** `feature/3.2-ordering-api`
-- **Tasks**
-  - `POST /orders`: takes customer fields and lines, and creates the order as `Submitted` with `CreatedAt` set to UTC now. `Total` is computed from the lines; any total the caller sends is ignored. Returns 201 with `{id}`.
-  - `GET /orders/{id}` (full order, or 404) and `GET /orders` (all orders).
-  - `PATCH /orders/{id}/status` `{status}`: sets any valid enum value; an unknown value returns 400; an unknown id returns 404.
-  - `DELETE /orders/{id}`: returns 204, or 404.
-  - Basic validation: required customer fields, at least one line, quantity ≥ 1.
-  - Add `EshopClaude.Ordering.Api.http`.
-- **Projects:** Ordering.Api, Tests.
-- **Verify**
-  - Integration tests:
-    - Create, then get, round-trips the lines; the total equals the sum of the lines; the status is `Submitted`.
-    - PATCH to `Shipped` succeeds; PATCH to `Bogus` returns 400.
-    - The list contains the order.
-    - Delete returns 204, then get returns 404.
-  - pgAdmin shows the rows after a manual create.
-  - Traces show the HTTP and database spans.
+**Build order:** Catalog, then Ordering, then Basket.
+- Inside a service, specs run in number order.
+- `basket-api/02` needs `catalog-api/04`.
+- `basket-api/06` needs `ordering-api/02` and `ordering-api/03`.
 
-### 3.3 Basket.Api endpoints (Redis only)
-- **Branch:** `feature/3.3-basket-api`
-- **Tasks**
-  - `GET /basket`: returns the basket with its computed total, or an empty basket.
-  - `PUT /basket/items/{productId}` `{quantity}`: quantity must be ≥ 1, otherwise 400; a missing line returns 404.
-  - `DELETE /basket/items/{productId}` removes the line.
-  - `DELETE /basket` clears the basket.
-  - Add `EshopClaude.Basket.Api.http`.
-- **Projects:** Basket.Api, Tests.
-- **Verify**
-  - Integration tests:
-    - GET on a fresh run returns an empty basket with total 0.
-    - Seed the `basket:demo` key directly. The test gets the `cache` connection string from the test app and writes the JSON. Then check that PUT updates the quantity and the total, quantity 0 returns 400, DELETE line removes it, and DELETE basket empties it.
-  - HTTP check: GET /basket.
+### 3.1 Catalog.Api
+- **Owns:** `catalogdb` and the product catalog: the schema, the 8 seeded products, and the read-only product endpoints.
+- **Specs:** `_agenticdev/microservices/catalog-api/`
+  - `01-product-schema.md`
+  - `02-product-seed.md`
+  - `03-list-products.md`
+  - `04-get-product.md`
+
+### 3.2 Ordering.Api
+- **Owns:** `orderingdb` and orders: the schema plus plain CRUD over orders. No checkout logic, and no calls to other services.
+- **Specs:** `_agenticdev/microservices/ordering-api/`
+  - `01-order-schema.md`
+  - `02-create-order.md`
+  - `03-get-order.md`
+  - `04-list-orders.md`
+  - `05-update-order-status.md`
+  - `06-delete-order.md`
+
+### 3.3 Basket.Api
+- **Owns:** the single shared Redis basket (`basket:demo`), add to cart (name and price taken from Catalog), and checkout (creates the order in Ordering).
+- **Specs:** `_agenticdev/microservices/basket-api/`
+  - `01-basket-store.md`
+  - `02-add-to-cart.md`
+  - `03-update-quantity.md`
+  - `04-remove-item.md`
+  - `05-clear-basket.md`
+  - `06-checkout.md`
 
 ---
 
 ## Phase 4 — Service communication
-
-### 4.1 Basket → Catalog: add to cart
-- **Branch:** `feature/4.1-add-to-cart`
-- **Tasks**
-  - Add a typed `CatalogClient` in Basket.Api using `https+http://catalog-api`, with Basket's own product DTO record.
-  - `POST /basket/items` `{productId, quantity}`:
-    - Fetches the product from Catalog and snapshots its name and price. The request never carries a price.
-    - Merges the quantity if the product is already in the basket.
-    - Returns 404 if Catalog returns 404, and 400 if quantity < 1.
-- **Projects:** Basket.Api, Tests.
-- **Verify**
-  - Integration tests:
-    - Adding product 1 twice gives one line with quantity 2 and the Catalog price.
-    - Adding product 9999 returns 404.
-    - PUT and DELETE work end to end on lines added this way (no more direct Redis seeding needed).
-  - Trace: the add-to-cart request shows basket-api → catalog-api → postgres spans in one trace.
-
-### 4.2 Basket → Ordering: checkout
-- **Branch:** `feature/4.2-checkout`
-- **Tasks**
-  - Add a typed `OrderingClient` in Basket.Api using `https+http://ordering-api`, with Basket's own create-order DTOs.
-  - `POST /basket/checkout` `{name, email, address}`, following spec §6:
-    - Required fields; missing ones return 400.
-    - An empty basket returns 400.
-    - Trust the snapshot: no call to Catalog.
-    - POST the order to Ordering, read back `orderId`, and only then delete the basket. Return `{orderId}`.
-    - If Ordering fails, the error propagates as 500 and the basket stays.
-- **Projects:** Basket.Api, Tests.
-- **Verify**
-  - Integration tests:
-    - Checkout returns an `orderId`. `GET /orders/{orderId}` on ordering-api has the same lines, the correct total and status `Submitted`. `GET /basket` is then empty.
-    - Checkout on an empty basket returns 400.
-  - Trace: checkout shows basket-api → ordering-api → postgres, then the Redis delete, with no call to catalog-api.
-  - Manual failure check: stop ordering-api in the dashboard and check out; expect a 500, and the basket is still intact. Restart it afterwards.
-  - pgAdmin shows the new order.
+This is now part of Basket.Api (see 3.3):
+- `basket-api/02-add-to-cart.md` covers Basket → Catalog.
+- `basket-api/06-checkout.md` covers Basket → Ordering.
 
 ---
 
@@ -234,7 +151,7 @@ These steps apply to all pages:
 - Every element the Phase 6 test touches gets a `data-testid` in the step that creates the element, per spec §9: product cards, add buttons, nav count, basket lines and their quantity, remove, total, form fields, place order, order id, lines, total, status badge, advance button.
 
 ### 5.1 Layout, basket state and the Products page (`/`)
-- **Branch:** `feature/5.1-products-page`
+- **Branch:** set by its spec (`WOW.md` naming), written when the step starts
 - **Tasks**
   - Add `CatalogClient` and `BasketClient` with Web's own DTO records.
   - Add a scoped `BasketState` service that holds the item count, refreshes it from Basket.Api and raises a change event.
@@ -249,7 +166,7 @@ These steps apply to all pages:
   - Trace: the add click shows webfrontend → basket-api → catalog-api.
 
 ### 5.2 Basket page (`/basket`)
-- **Branch:** `feature/5.2-basket-page`
+- **Branch:** set by its spec (`WOW.md` naming), written when the step starts
 - **Tasks**
   - List the lines with a quantity input (PUT on change), a remove button (DELETE line), clear basket (DELETE basket), the total, and a **Checkout** link to `/checkout`.
   - Empty state links back to `/`.
@@ -260,7 +177,7 @@ These steps apply to all pages:
   - Traces show the matching PUT/DELETE calls to basket-api.
 
 ### 5.3 Checkout page (`/checkout`)
-- **Branch:** `feature/5.3-checkout-page`
+- **Branch:** set by its spec (`WOW.md` naming), written when the step starts
 - **Tasks**
   - Show a basket summary and a form with name, email and address (all required), plus **Place order**.
   - On success, refresh `BasketState` and navigate to `/orders/{orderId}`. On error, show a message.
@@ -271,7 +188,7 @@ These steps apply to all pages:
   - Trace: webfrontend → basket-api → ordering-api.
 
 ### 5.4 Order page (`/orders/{id}`)
-- **Branch:** `feature/5.4-order-page`
+- **Branch:** set by its spec (`WOW.md` naming), written when the step starts
 - **Tasks**
   - Add `OrderingClient`.
   - Show the order id, date, customer, lines, total and a status badge. An unknown id shows a "not found" state.
@@ -286,7 +203,7 @@ These steps apply to all pages:
 ## Phase 6 — End-to-end verification
 
 ### 6.1 Playwright e2e test
-- **Branch:** `feature/6.1-e2e`
+- **Branch:** set by its spec (`WOW.md` naming), written when the step starts
 - **Prerequisites**
   - Docker running.
   - The `Microsoft.Playwright` package added to Tests.
@@ -305,7 +222,7 @@ These steps apply to all pages:
   - `dotnet test` passes, and passes again on a second consecutive run (clean Redis and databases each run).
 
 ### 6.2 Final acceptance (spec §11) and docs
-- **Branch:** `feature/6.2-acceptance`
+- **Branch:** set by its spec (`WOW.md` naming), written when the step starts
 - **Tasks**
   - Check every item of the definition of done.
   - Update `README.md`: prerequisites (.NET 10, Docker, Aspire CLI, Playwright Chromium), how to run and test, and the demo limitation that all visitors share one basket.
@@ -327,17 +244,12 @@ These steps apply to all pages:
 | 1.2 | `feature/1.2-skeleton` | 3 APIs, AppHost | dashboard healthy, `/health`, env vars |
 | 1.3 | `feature/1.3-test-harness` | Tests | smoke test |
 | 2.1 | `feature/2.1-data-resources` | AppHost, 3 APIs (packages) | dashboard, pgAdmin, no volumes |
-| 2.2 | `feature/2.2-catalog-data` | AppHost, Catalog.Api | pgAdmin 8 rows |
-| 2.3 | `feature/2.3-ordering-data` | AppHost, Ordering.Api | pgAdmin tables |
-| 2.4 | `feature/2.4-basket-store` | AppHost, Basket.Api | unit tests, Redis health |
-| 3.1 | `feature/3.1-catalog-api` | Catalog.Api | integration tests, `.http`, traces |
-| 3.2 | `feature/3.2-ordering-api` | Ordering.Api | integration tests, pgAdmin |
-| 3.3 | `feature/3.3-basket-api` | Basket.Api | integration tests (seeded Redis) |
-| 4.1 | `feature/4.1-add-to-cart` | Basket.Api | tests, Basket→Catalog trace |
-| 4.2 | `feature/4.2-checkout` | Basket.Api | tests, trace, failure check |
-| 5.1 | `feature/5.1-products-page` | Web | browser, nav count |
-| 5.2 | `feature/5.2-basket-page` | Web | browser |
-| 5.3 | `feature/5.3-checkout-page` | Web | browser, redirect |
-| 5.4 | `feature/5.4-order-page` | Web | browser, advance status |
-| 6.1 | `feature/6.1-e2e` | Tests | Playwright e2e ×2 |
-| 6.2 | `feature/6.2-acceptance` | README | spec §11 checklist |
+| 3.1 | one per spec, see `microservices/README.md` | Catalog.Api + its AppHost registration | per spec: `catalog-api/01`–`04` |
+| 3.2 | one per spec, see `microservices/README.md` | Ordering.Api + its AppHost registration | per spec: `ordering-api/01`–`06` |
+| 3.3 | one per spec, see `microservices/README.md` | Basket.Api + its AppHost registration | per spec: `basket-api/01`–`06` |
+| 5.1 | set by its spec (`WOW.md` naming) | Web | browser, nav count |
+| 5.2 | set by its spec (`WOW.md` naming) | Web | browser |
+| 5.3 | set by its spec (`WOW.md` naming) | Web | browser, redirect |
+| 5.4 | set by its spec (`WOW.md` naming) | Web | browser, advance status |
+| 6.1 | set by its spec (`WOW.md` naming) | Tests | Playwright e2e ×2 |
+| 6.2 | set by its spec (`WOW.md` naming) | README | spec §11 checklist |

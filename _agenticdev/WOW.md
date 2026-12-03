@@ -7,10 +7,11 @@ How the team and Claude Code deliver work on this repository. Scope is in `PROJE
 - A spec changes exactly one microservice and its own AppHost registration.
 - main always builds and runs. Every merge leaves a working solution.
 - Every spec is self-contained, so a fresh session only needs to read that one file.
+- A spec's Definition of Done lists checks you can run, each with the exact command or request and the expected result. "It works" is not a Definition of Done.
 
 ## Branches and merges
 - One spec is one feature branch, named `feature/<service>-<NN>-<short-name>`, branched from main.
-  - Example: `feature/catalog-01-products-endpoints`.
+  - Example: `feature/catalog-api-01-product-schema`.
 - The spec is the first commit on the branch, before any code.
 - Merge into main with `git merge --no-ff`, then delete the branch.
 - Feature branches stay local and are never pushed.
@@ -22,13 +23,13 @@ _agenticdev/
   templates/spec-template.md        # every spec follows this
   microservices/
     README.md                       # status table for all specs
-    <service>/NN-<short-name>.md    # e.g. catalog/01-products-endpoints.md
+    <service>/NN-<short-name>.md    # e.g. catalog-api/01-product-schema.md
 ```
-- `<service>` is one of `catalog`, `basket`, `ordering`, `web`.
-- Specs are numbered per service (`01`, `02`, …) and never renumbered.
+- `<service>` is one of `catalog-api`, `basket-api`, `ordering-api`, `web`, matching the AppHost resource names for the APIs.
+- Specs are numbered per service (`01`, `02`, …) in build order. Once a spec is merged, its number never changes.
 - A dropped spec keeps its number and is marked Dropped in the status table.
 - Every spec follows `_agenticdev/templates/spec-template.md`.
-- `_agenticdev/microservices/README.md` holds the status table for all specs.
+- `_agenticdev/microservices/README.md` holds the status table for all specs. Update it in the same change as any spec that is added, split or renamed.
 
 ## The cycle, per spec
 1. **Pick the next spec.**

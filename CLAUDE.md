@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Workflow
 
-- Foundation work is committed on `main`. From the first spec, one spec is one sub-feature on one feature branch, merged with a pull request.
+- Foundation work is committed on `main`. From the first spec, one spec is one sub-feature on one feature branch, merged locally into `main` with `git merge --no-ff` (see WOW.md). Pull requests are not used yet; they come later.
 - Before committing, the solution must build and `aspire run` must start every resource healthy.
 - The detailed scope lives in `_agenticdev/PROJECT.md` and the build order in `_agenticdev/PLAN.md`. Reference them, don't copy them.
 

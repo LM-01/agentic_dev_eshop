@@ -1,0 +1,22 @@
+# Microservices spec status
+
+One row per spec. Update the status in the spec file and here when a spec is Done (WOW.md, cycle step 8).
+
+| Service | Spec | Branch | Status |
+|---|---|---|---|
+| catalog-api | [01 — Product schema](catalog-api/01-product-schema.md) | `feature/catalog-api-01-product-schema` | Not started |
+| catalog-api | [02 — Product seed](catalog-api/02-product-seed.md) | `feature/catalog-api-02-product-seed` | Not started |
+| catalog-api | [03 — List products](catalog-api/03-list-products.md) | `feature/catalog-api-03-list-products` | Not started |
+| catalog-api | [04 — Get product](catalog-api/04-get-product.md) | `feature/catalog-api-04-get-product` | Not started |
+| ordering-api | [01 — Order schema](ordering-api/01-order-schema.md) | `feature/ordering-api-01-order-schema` | Not started |
+| ordering-api | [02 — Create order](ordering-api/02-create-order.md) | `feature/ordering-api-02-create-order` | Not started |
+| ordering-api | [03 — Get order](ordering-api/03-get-order.md) | `feature/ordering-api-03-get-order` | Not started |
+| ordering-api | [04 — List orders](ordering-api/04-list-orders.md) | `feature/ordering-api-04-list-orders` | Not started |
+| ordering-api | [05 — Update order status](ordering-api/05-update-order-status.md) | `feature/ordering-api-05-update-order-status` | Not started |
+| ordering-api | [06 — Delete order](ordering-api/06-delete-order.md) | `feature/ordering-api-06-delete-order` | Not started |
+| basket-api | [01 — Basket store](basket-api/01-basket-store.md) | `feature/basket-api-01-basket-store` | Not started |
+| basket-api | [02 — Add to cart](basket-api/02-add-to-cart.md) | `feature/basket-api-02-add-to-cart` | Not started |
+| basket-api | [03 — Update quantity](basket-api/03-update-quantity.md) | `feature/basket-api-03-update-quantity` | Not started |
+| basket-api | [04 — Remove item](basket-api/04-remove-item.md) | `feature/basket-api-04-remove-item` | Not started |
+| basket-api | [05 — Clear basket](basket-api/05-clear-basket.md) | `feature/basket-api-05-clear-basket` | Not started |
+| basket-api | [06 — Checkout](basket-api/06-checkout.md) | `feature/basket-api-06-checkout` | Not started |

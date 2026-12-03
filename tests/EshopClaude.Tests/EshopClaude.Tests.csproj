@@ -20,7 +20,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\EshopClaude.Web\EshopClaude.Web.csproj" />
-    <ProjectReference Include="..\..\src\EshopClaude.ApiService\EshopClaude.ApiService.csproj" />
   </ItemGroup>
 
 </Project>

@@ -71,29 +71,37 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
 
 ## Phase 2 — Data persistence
 
-### 2.1 Infrastructure resources in the AppHost
+### 2.1 Infrastructure resources and client packages
 - **Branch:** `feature/2.1-data-resources`
-- **Tasks**
-  - Add the `Aspire.Hosting.PostgreSQL` and `Aspire.Hosting.Redis` packages.
-  - Add `postgres` with `WithPgAdmin()`, the databases `catalogdb` and `orderingdb`, and `cache` (Redis), with no volumes.
-  - Reference and `WaitFor` them exactly as in spec §4: Catalog → catalogdb, Ordering → orderingdb, Basket → cache.
-- **Projects:** AppHost.
+- **Scope:** AppHost infrastructure plus the Aspire client packages in the APIs. No service code (no DbContext, entities, seed, `AddNpgsqlDbContext` or `AddRedisClient`), and no `WithReference`/`WaitFor` between the APIs and these resources. That wiring belongs to 2.2–2.4.
+- **Sub-steps** (all on this one branch)
+  - **2.1.1 Hosting packages.** Add `Aspire.Hosting.PostgreSQL` and `Aspire.Hosting.Redis` (17.0.0) to the AppHost.
+    *Check:* build passes.
+  - **2.1.2 PostgreSQL and pgAdmin.** Add `postgres` with `WithPgAdmin()`, and `catalogdb` and `orderingdb` with `AddDatabase`. No volume.
+    *Check:* the dashboard shows postgres, catalogdb, orderingdb and pgAdmin running. pgAdmin opens already connected and lists both databases.
+  - **2.1.3 Redis.** Add `cache` with `AddRedis`. No volume.
+    *Check:* the dashboard shows cache running and healthy. The container has no volume mounts.
+  - **2.1.4 Client packages.** Add `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` 13.6.5 to Catalog.Api and Ordering.Api; there is no stable 17.x, and 13.6.5 targets net10.0 on EF Core 10. Add `Aspire.StackExchange.Redis` 17.0.0 to Basket.Api. Package references only, no code.
+    *Check:* build passes with no NU1605/NU1608/NU1107 warnings, and `dotnet list package` shows each package in the right project.
+- **Projects:** AppHost, Catalog.Api, Ordering.Api, Basket.Api (packages only).
 - **Verify**
-  - The dashboard shows postgres, catalogdb, orderingdb, cache and pgAdmin running, and the APIs start after their data resource.
-  - pgAdmin opens from the dashboard already connected to the server, and lists both databases.
-  - The API env vars show the `ConnectionStrings__catalogdb` / `orderingdb` / `cache` entries.
-  - The smoke test still passes.
+  - Build passes, and `dotnet test` runs.
+  - `aspire run`: postgres, catalogdb, orderingdb, cache and pgAdmin are running and healthy, and the 4 projects stay healthy.
+  - pgAdmin opens from the dashboard already connected to the server, and lists `catalogdb` and `orderingdb`.
+  - No data volumes: no new Docker volume after a run.
+  - The API env vars show no `ConnectionStrings__*` yet. This is expected, because the wiring comes in 2.2–2.4.
 
 ### 2.2 Catalog schema and seed data
 - **Branch:** `feature/2.2-catalog-data`
 - **Tasks**
-  - Add `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` to Catalog.Api.
+  - In the AppHost, give `catalog-api` `.WithReference(catalogDb).WaitFor(catalogDb)` (spec §4). The client package was added in 2.1.
   - Add the `Product` entity (`Id`, `Name`, `Description`, `Price` as decimal, `ImageUrl`) and `CatalogDbContext`, registered with `AddNpgsqlDbContext` against `catalogdb`.
   - At startup, call `EnsureCreated()`. Then, only if the table is empty, seed 8 hard-coded products with `https://picsum.photos/seed/{id}/300/200` image URLs.
   - Set the decimal precision for `Price`.
-- **Projects:** Catalog.Api.
+- **Projects:** AppHost, Catalog.Api.
 - **Verify**
   - Build passes.
+  - catalog-api env vars show `ConnectionStrings__catalogdb`, and catalog-api starts after catalogdb.
   - pgAdmin shows the products table in `catalogdb` with exactly 8 rows.
   - Restarting catalog-api from the dashboard still leaves 8 rows (the seed is idempotent).
   - The catalog-api health check includes the database check and is green.
@@ -102,26 +110,28 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
 ### 2.3 Ordering schema
 - **Branch:** `feature/2.3-ordering-data`
 - **Tasks**
-  - Add `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` to Ordering.Api.
+  - In the AppHost, give `ordering-api` `.WithReference(orderDb).WaitFor(orderDb)` (spec §4). The client package was added in 2.1.
   - Add the `Order` entity (`Id` as Guid, `CreatedAt` in UTC, customer fields, `Status`, `Lines`, `Total`), `OrderLine` (product snapshot, no FK to Catalog) and the `OrderStatus` enum (`Submitted`, `Processing`, `Shipped`, `Delivered`).
   - Add `OrderingDbContext` and call `EnsureCreated()` at startup. No seed.
   - Store the status as a readable string, and set the decimal precision for money.
-- **Projects:** Ordering.Api.
+- **Projects:** AppHost, Ordering.Api.
 - **Verify**
   - Build passes.
+  - ordering-api env vars show `ConnectionStrings__orderingdb`, and ordering-api starts after orderingdb.
   - pgAdmin shows the order and order-line tables in `orderingdb`, empty.
   - ordering-api is healthy.
 
 ### 2.4 Basket Redis store
 - **Branch:** `feature/2.4-basket-store`
 - **Tasks**
-  - Add `Aspire.StackExchange.Redis` to Basket.Api and call `AddRedisClient("cache")`.
+  - In the AppHost, give `basket-api` `.WithReference(cache).WaitFor(cache)`. Call `AddRedisClient("cache")`; the package was added in 2.1.
   - Add the `Basket` / `BasketItem` records (`ProductId`, `Name`, `UnitPrice`, `Quantity`) with a computed total.
   - Add a small basket store that loads, saves and deletes the JSON value under the fixed key `basket:demo`. A missing key means an empty basket.
   - Put the pure basket rules (merge quantity on the same product, set quantity, remove line, total) where unit tests can reach them.
-- **Projects:** Basket.Api, Tests.
+- **Projects:** AppHost, Basket.Api, Tests.
 - **Verify**
   - Build passes.
+  - basket-api env vars show `ConnectionStrings__cache`, and basket-api starts after cache.
   - Unit tests cover merge, set quantity, remove and total.
   - The dashboard shows basket-api healthy with the Redis health check green.
 
@@ -316,10 +326,10 @@ These steps apply to all pages:
 | 1.1 | `feature/1.1-remove-weather` | AppHost, Web, Tests | build, no "weather", web runs |
 | 1.2 | `feature/1.2-skeleton` | 3 APIs, AppHost | dashboard healthy, `/health`, env vars |
 | 1.3 | `feature/1.3-test-harness` | Tests | smoke test |
-| 2.1 | `feature/2.1-data-resources` | AppHost | dashboard, pgAdmin |
-| 2.2 | `feature/2.2-catalog-data` | Catalog.Api | pgAdmin 8 rows |
-| 2.3 | `feature/2.3-ordering-data` | Ordering.Api | pgAdmin tables |
-| 2.4 | `feature/2.4-basket-store` | Basket.Api | unit tests, Redis health |
+| 2.1 | `feature/2.1-data-resources` | AppHost, 3 APIs (packages) | dashboard, pgAdmin, no volumes |
+| 2.2 | `feature/2.2-catalog-data` | AppHost, Catalog.Api | pgAdmin 8 rows |
+| 2.3 | `feature/2.3-ordering-data` | AppHost, Ordering.Api | pgAdmin tables |
+| 2.4 | `feature/2.4-basket-store` | AppHost, Basket.Api | unit tests, Redis health |
 | 3.1 | `feature/3.1-catalog-api` | Catalog.Api | integration tests, `.http`, traces |
 | 3.2 | `feature/3.2-ordering-api` | Ordering.Api | integration tests, pgAdmin |
 | 3.3 | `feature/3.3-basket-api` | Basket.Api | integration tests (seeded Redis) |

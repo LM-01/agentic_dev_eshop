@@ -1,6 +1,6 @@
 # catalog-api 01 — Product schema
 
-**Status:** Not started
+**Status:** Done
 
 ## Goal
 Give Catalog.Api its own database schema in `catalogdb`, so later specs have a place to seed and read products. The AppHost wiring and the DbContext are in one spec because `AddNpgsqlDbContext` fails at startup without the `catalogdb` connection string, so neither can be verified alone.
@@ -20,10 +20,10 @@ nothing
   - Health: `AddNpgsqlDbContext` registers a DbContext health check by default, so `/health` also covers the database.
 
 ## Scope
-- [ ] AppHost: `catalog-api` gets `.WithReference(catalogDb).WaitFor(catalogDb)`.
-- [ ] `Product` entity: `Id` (int), `Name`, `Description`, `Price` (decimal, explicit precision), `ImageUrl`.
-- [ ] `CatalogDbContext`, registered with `AddNpgsqlDbContext` against `catalogdb`.
-- [ ] `EnsureCreated()` at startup.
+- [x] AppHost: `catalog-api` gets `.WithReference(catalogDb).WaitFor(catalogDb)`.
+- [x] `Product` entity: `Id` (int), `Name`, `Description`, `Price` (decimal, explicit precision), `ImageUrl`.
+- [x] `CatalogDbContext`, registered with `AddNpgsqlDbContext` against `catalogdb`.
+- [x] `EnsureCreated()` at startup.
 
 ## Data model
 Entity `Product`, table `"Products"` in `catalogdb` (schema `public`):
@@ -65,17 +65,17 @@ No other tables, indexes or relationships.
 `EshopClaude.Catalog.Api.csproj` does not change, because the package is already referenced.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass, including the `/health` smoke test for `catalog-api`.
-- [ ] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
-- [ ] Dashboard → `catalog-api` → Details → its references include `catalogdb`. In Console logs, catalog-api's first log line comes after `catalogdb` turned Healthy.
-- [ ] Dashboard → `catalog-api` → Details → Environment variables contains `ConnectionStrings__catalogdb`, and its value contains `Database=catalogdb`.
-- [ ] Dashboard → `catalog-api` → Console logs shows one EF Core `CREATE TABLE "Products"` command at startup.
-- [ ] `curl -i <catalog-api http endpoint from the dashboard>/health` → `HTTP/1.1 200 OK`, body `Healthy`.
-- [ ] Stop the `postgres` resource from the dashboard, then repeat the same `curl` → `503 Service Unavailable`, body `Unhealthy`. This proves the database check is included. Start `postgres` again afterwards.
-- [ ] pgAdmin (opened from the dashboard) → `catalogdb` → Schemas → `public` → Tables lists `Products`. Its columns match the Data model: `Id` integer identity PK, `Name` varchar(100), `Description` varchar(1000), `Price` numeric(18,2), `ImageUrl` varchar(500), all NOT NULL.
-- [ ] pgAdmin Query Tool on `catalogdb`: `SELECT COUNT(*) FROM "Products";` → `0`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Catalog.Api/`, in `src/EshopClaude.AppHost/AppHost.cs`, and under `_agenticdev/`.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass, including the `/health` smoke test for `catalog-api`.
+- [x] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
+- [x] Dashboard → `catalog-api` → Details → its references include `catalogdb`. In Console logs, catalog-api's first log line comes after `catalogdb` turned Healthy.
+- [x] Dashboard → `catalog-api` → Details → Environment variables contains `ConnectionStrings__catalogdb`, and its value contains `Database=catalogdb`.
+- [x] Dashboard → `catalog-api` → Console logs shows one EF Core `CREATE TABLE "Products"` command at startup.
+- [x] `curl -i <catalog-api http endpoint from the dashboard>/health` → `HTTP/1.1 200 OK`, body `Healthy`.
+- [x] Stop the `postgres` resource from the dashboard, then repeat the same `curl` → `503 Service Unavailable`, body `Unhealthy`. This proves the database check is included. Start `postgres` again afterwards.
+- [x] pgAdmin (opened from the dashboard) → `catalogdb` → Schemas → `public` → Tables lists `Products`. Its columns match the Data model: `Id` integer identity PK, `Name` varchar(100), `Description` varchar(1000), `Price` numeric(18,2), `ImageUrl` varchar(500), all NOT NULL.
+- [x] pgAdmin Query Tool on `catalogdb`: `SELECT COUNT(*) FROM "Products";` → `0`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Catalog.Api/`, in `src/EshopClaude.AppHost/AppHost.cs`, and under `_agenticdev/`.
 
 ## References
 - PROJECT.md §4 (AppHost wiring), §5.1 (Catalog.Api: entity and startup).

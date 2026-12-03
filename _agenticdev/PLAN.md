@@ -3,7 +3,7 @@
 This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the spec") into build order. **It replaces the spec's §10 build order.** When the two disagree on order, follow this plan. When they disagree on design, follow the spec.
 
 ## How to use this plan
-- **One step = one feature branch = one PR.** Branch off `master` (the only branch today; switch to `main` if it is created). Name branches `feature/<step-id>-<slug>`, e.g. `feature/1.1-remove-weather`.
+- **One step = one feature branch = one PR.** Branch off `main`, which is where foundation work is committed (CLAUDE.md). Name branches `feature/<step-id>-<slug>`, e.g. `feature/1.1-remove-weather`. Each substep below lists its branch.
 - A step is done only when **all of its verification passes**. Merge it before starting the next step.
 - **Run these on every step, in addition to the step's own checks:**
   - **Build:** `dotnet build src/EshopClaude.sln` succeeds.
@@ -28,6 +28,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
 ## Phase 1 — Project skeleton
 
 ### 1.1 Remove the weather sample
+- **Branch:** `feature/1.1-remove-weather`
 - **Tasks**
   - Delete the `EshopClaude.ApiService` project and remove it from the sln.
   - Delete `WeatherApiClient.cs`, its `AddHttpClient<WeatherApiClient>` registration in Web `Program.cs`, `Weather.razor` and `Counter.razor`, and their nav links.
@@ -41,6 +42,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
   - `aspire run` shows only `webfrontend`, healthy, and `/` loads in the browser.
 
 ### 1.2 Add the three API projects and wire the skeleton in the AppHost
+- **Branch:** `feature/1.2-skeleton`
 - **Tasks**
   - Create the empty minimal-API projects `EshopClaude.Catalog.Api`, `EshopClaude.Ordering.Api` and `EshopClaude.Basket.Api` in `src/`. Each references ServiceDefaults and calls `AddServiceDefaults()` / `MapDefaultEndpoints()`, with no endpoints yet.
   - Add the three projects to the sln.
@@ -55,6 +57,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
   - The basket-api env vars on the dashboard include `services__catalog-api__…` and `services__ordering-api__…`. The webfrontend env vars include all three APIs.
 
 ### 1.3 Integration test harness
+- **Branch:** `feature/1.3-test-harness`
 - **Tasks**
   - Add `Aspire.Hosting.Testing` to `EshopClaude.Tests` and a ProjectReference to the AppHost, so that `Projects.EshopClaude_AppHost` exists.
   - Add a shared fixture that starts the AppHost once per test collection and waits for resources to be healthy.
@@ -69,6 +72,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
 ## Phase 2 — Data persistence
 
 ### 2.1 Infrastructure resources in the AppHost
+- **Branch:** `feature/2.1-data-resources`
 - **Tasks**
   - Add the `Aspire.Hosting.PostgreSQL` and `Aspire.Hosting.Redis` packages.
   - Add `postgres` with `WithPgAdmin()`, the databases `catalogdb` and `orderingdb`, and `cache` (Redis), with no volumes.
@@ -81,6 +85,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
   - The smoke test still passes.
 
 ### 2.2 Catalog schema and seed data
+- **Branch:** `feature/2.2-catalog-data`
 - **Tasks**
   - Add `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` to Catalog.Api.
   - Add the `Product` entity (`Id`, `Name`, `Description`, `Price` as decimal, `ImageUrl`) and `CatalogDbContext`, registered with `AddNpgsqlDbContext` against `catalogdb`.
@@ -95,6 +100,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
   - Traces/logs show the EF Core commands at startup.
 
 ### 2.3 Ordering schema
+- **Branch:** `feature/2.3-ordering-data`
 - **Tasks**
   - Add `Aspire.Npgsql.EntityFrameworkCore.PostgreSQL` to Ordering.Api.
   - Add the `Order` entity (`Id` as Guid, `CreatedAt` in UTC, customer fields, `Status`, `Lines`, `Total`), `OrderLine` (product snapshot, no FK to Catalog) and the `OrderStatus` enum (`Submitted`, `Processing`, `Shipped`, `Delivered`).
@@ -107,6 +113,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
   - ordering-api is healthy.
 
 ### 2.4 Basket Redis store
+- **Branch:** `feature/2.4-basket-store`
 - **Tasks**
   - Add `Aspire.StackExchange.Redis` to Basket.Api and call `AddRedisClient("cache")`.
   - Add the `Basket` / `BasketItem` records (`ProductId`, `Name`, `UnitPrice`, `Quantity`) with a computed total.
@@ -123,6 +130,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
 ## Phase 3 — Microservices
 
 ### 3.1 Catalog.Api endpoints
+- **Branch:** `feature/3.1-catalog-api`
 - **Tasks**
   - Add `GET /products` (all products) and `GET /products/{id}` (one product, or 404), with record DTOs.
   - Add `EshopClaude.Catalog.Api.http` for manual checks.
@@ -136,6 +144,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
   - The dashboard trace for a request shows the HTTP span with a child database span.
 
 ### 3.2 Ordering.Api endpoints
+- **Branch:** `feature/3.2-ordering-api`
 - **Tasks**
   - `POST /orders`: takes customer fields and lines, and creates the order as `Submitted` with `CreatedAt` set to UTC now. `Total` is computed from the lines; any total the caller sends is ignored. Returns 201 with `{id}`.
   - `GET /orders/{id}` (full order, or 404) and `GET /orders` (all orders).
@@ -154,6 +163,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
   - Traces show the HTTP and database spans.
 
 ### 3.3 Basket.Api endpoints (Redis only)
+- **Branch:** `feature/3.3-basket-api`
 - **Tasks**
   - `GET /basket`: returns the basket with its computed total, or an empty basket.
   - `PUT /basket/items/{productId}` `{quantity}`: quantity must be ≥ 1, otherwise 400; a missing line returns 404.
@@ -172,6 +182,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
 ## Phase 4 — Service communication
 
 ### 4.1 Basket → Catalog: add to cart
+- **Branch:** `feature/4.1-add-to-cart`
 - **Tasks**
   - Add a typed `CatalogClient` in Basket.Api using `https+http://catalog-api`, with Basket's own product DTO record.
   - `POST /basket/items` `{productId, quantity}`:
@@ -187,6 +198,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
   - Trace: the add-to-cart request shows basket-api → catalog-api → postgres spans in one trace.
 
 ### 4.2 Basket → Ordering: checkout
+- **Branch:** `feature/4.2-checkout`
 - **Tasks**
   - Add a typed `OrderingClient` in Basket.Api using `https+http://ordering-api`, with Basket's own create-order DTOs.
   - `POST /basket/checkout` `{name, email, address}`, following spec §6:
@@ -212,6 +224,7 @@ These steps apply to all pages:
 - Every element the Phase 6 test touches gets a `data-testid` in the step that creates the element, per spec §9: product cards, add buttons, nav count, basket lines and their quantity, remove, total, form fields, place order, order id, lines, total, status badge, advance button.
 
 ### 5.1 Layout, basket state and the Products page (`/`)
+- **Branch:** `feature/5.1-products-page`
 - **Tasks**
   - Add `CatalogClient` and `BasketClient` with Web's own DTO records.
   - Add a scoped `BasketState` service that holds the item count, refreshes it from Basket.Api and raises a change event.
@@ -226,6 +239,7 @@ These steps apply to all pages:
   - Trace: the add click shows webfrontend → basket-api → catalog-api.
 
 ### 5.2 Basket page (`/basket`)
+- **Branch:** `feature/5.2-basket-page`
 - **Tasks**
   - List the lines with a quantity input (PUT on change), a remove button (DELETE line), clear basket (DELETE basket), the total, and a **Checkout** link to `/checkout`.
   - Empty state links back to `/`.
@@ -236,6 +250,7 @@ These steps apply to all pages:
   - Traces show the matching PUT/DELETE calls to basket-api.
 
 ### 5.3 Checkout page (`/checkout`)
+- **Branch:** `feature/5.3-checkout-page`
 - **Tasks**
   - Show a basket summary and a form with name, email and address (all required), plus **Place order**.
   - On success, refresh `BasketState` and navigate to `/orders/{orderId}`. On error, show a message.
@@ -246,6 +261,7 @@ These steps apply to all pages:
   - Trace: webfrontend → basket-api → ordering-api.
 
 ### 5.4 Order page (`/orders/{id}`)
+- **Branch:** `feature/5.4-order-page`
 - **Tasks**
   - Add `OrderingClient`.
   - Show the order id, date, customer, lines, total and a status badge. An unknown id shows a "not found" state.
@@ -260,6 +276,7 @@ These steps apply to all pages:
 ## Phase 6 — End-to-end verification
 
 ### 6.1 Playwright e2e test
+- **Branch:** `feature/6.1-e2e`
 - **Prerequisites**
   - Docker running.
   - The `Microsoft.Playwright` package added to Tests.
@@ -278,6 +295,7 @@ These steps apply to all pages:
   - `dotnet test` passes, and passes again on a second consecutive run (clean Redis and databases each run).
 
 ### 6.2 Final acceptance (spec §11) and docs
+- **Branch:** `feature/6.2-acceptance`
 - **Tasks**
   - Check every item of the definition of done.
   - Update `README.md`: prerequisites (.NET 10, Docker, Aspire CLI, Playwright Chromium), how to run and test, and the demo limitation that all visitors share one basket.

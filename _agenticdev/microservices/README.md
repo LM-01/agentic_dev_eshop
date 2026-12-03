@@ -5,7 +5,7 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | Service | Spec | Branch | Status |
 |---|---|---|---|
 | catalog-api | [01 — Product schema](catalog-api/01-product-schema.md) | `feature/catalog-api-01-product-schema` | Done |
-| catalog-api | [02 — Product seed](catalog-api/02-product-seed.md) | `feature/catalog-api-02-product-seed` | Not started |
+| catalog-api | [02 — Product seed](catalog-api/02-product-seed.md) | `feature/catalog-api-02-product-seed` | Done |
 | catalog-api | [03 — List products](catalog-api/03-list-products.md) | `feature/catalog-api-03-list-products` | Not started |
 | catalog-api | [04 — Get product](catalog-api/04-get-product.md) | `feature/catalog-api-04-get-product` | Not started |
 | ordering-api | [01 — Order schema](ordering-api/01-order-schema.md) | `feature/ordering-api-01-order-schema` | Not started |

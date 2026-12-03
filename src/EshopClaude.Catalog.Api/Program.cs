@@ -9,10 +9,12 @@ builder.AddNpgsqlDbContext<CatalogDbContext>("catalogdb");
 
 var app = builder.Build();
 
-// No migrations: create the schema on startup, before the app serves requests.
+// No migrations: create the schema and seed the products on startup, before the app serves requests.
 using (var scope = app.Services.CreateScope())
 {
-    scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.EnsureCreated();
+    var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+    db.Database.EnsureCreated();
+    CatalogSeed.Seed(db);
 }
 
 app.MapGet("/", () => "Catalog API is running.");

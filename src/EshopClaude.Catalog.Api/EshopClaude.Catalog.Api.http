@@ -4,3 +4,13 @@ GET {{Catalog_HostAddress}}/products
 Accept: application/json
 
 ###
+
+GET {{Catalog_HostAddress}}/products/1
+Accept: application/json
+
+###
+
+GET {{Catalog_HostAddress}}/products/9999
+Accept: application/json
+
+###

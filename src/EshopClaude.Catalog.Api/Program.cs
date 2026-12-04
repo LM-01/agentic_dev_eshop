@@ -26,6 +26,15 @@ app.MapGet("/products", async (CatalogDbContext db, CancellationToken ct) =>
         .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price, p.ImageUrl))
         .ToListAsync(ct));
 
+app.MapGet("/products/{id:int}", async (int id, CatalogDbContext db, CancellationToken ct) =>
+    await db.Products
+        .AsNoTracking()
+        .Where(p => p.Id == id)
+        .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price, p.ImageUrl))
+        .FirstOrDefaultAsync(ct) is { } product
+        ? Results.Ok(product)
+        : Results.NotFound());
+
 app.MapDefaultEndpoints();
 
 app.Run();

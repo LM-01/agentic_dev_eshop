@@ -1,6 +1,6 @@
 # catalog-api 04 — Get product
 
-**Status:** In progress
+**Status:** Done
 
 ## Goal
 Expose one product by id, so Basket.Api can snapshot a product's name and price at add-to-cart.
@@ -18,9 +18,9 @@ catalog-api/03
   - `.http` file: add `GET {{Catalog_HostAddress}}/products/1` and `GET {{Catalog_HostAddress}}/products/9999`.
 
 ## Scope
-- [ ] `GET /products/{id}` returns one product, or 404 if there is none.
-- [ ] Add the request to `EshopClaude.Catalog.Api.http`.
-- [ ] Integration tests for the found and not-found cases.
+- [x] `GET /products/{id}` returns one product, or 404 if there is none.
+- [x] Add the request to `EshopClaude.Catalog.Api.http`.
+- [x] Integration tests for the found and not-found cases.
 
 ## Explicit non-goals
 - No product detail page or extra product fields.
@@ -43,12 +43,12 @@ catalog-api/03
 | `_agenticdev/microservices/README.md` | Status only |
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~CatalogApiTests"` → 3 tests passed. `/products/1` returns 200 with product 1, and `/products/9999` returns 404.
-- [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] `EshopClaude.Catalog.Api.http` → `GET {{Catalog_HostAddress}}/products/1` → `200 OK` with `"Classic Cotton T-Shirt"` at `19.99`; `/products/9999` → `404 Not Found`. CLI equivalent: `curl -s -i http://localhost:5201/products/1`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Catalog.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~CatalogApiTests"` → 3 tests passed. `/products/1` returns 200 with product 1, and `/products/9999` returns 404.
+- [x] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
+- [x] `EshopClaude.Catalog.Api.http` → `GET {{Catalog_HostAddress}}/products/1` → `200 OK` with `"Classic Cotton T-Shirt"` at `19.99`; `/products/9999` → `404 Not Found`. CLI equivalent: `curl -s -i http://localhost:5201/products/1`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Catalog.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`.
 
 ## References
 - PROJECT.md §5.1 (Catalog.Api: `GET /products/{id}`).

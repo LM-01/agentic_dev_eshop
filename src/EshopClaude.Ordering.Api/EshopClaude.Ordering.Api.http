@@ -1,0 +1,63 @@
+@Ordering_HostAddress = http://localhost:5203
+
+### Valid create: expect 201 with a Location header and {"id": "<guid>"}. The "total" is ignored (stored total = 52.48).
+
+POST {{Ordering_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Ada Lovelace",
+  "customerEmail": "ada@example.com",
+  "shippingAddress": "1 Analytical Way, London",
+  "total": 1,
+  "lines": [
+    { "productId": 1, "name": "Classic Cotton T-Shirt", "unitPrice": 19.99, "quantity": 2 },
+    { "productId": 3, "name": "Ceramic Coffee Mug", "unitPrice": 12.50, "quantity": 1 }
+  ]
+}
+
+### Missing customerName: expect 400 with an error for customerName
+
+POST {{Ordering_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "customerEmail": "ada@example.com",
+  "shippingAddress": "1 Analytical Way, London",
+  "total": 1,
+  "lines": [
+    { "productId": 1, "name": "Classic Cotton T-Shirt", "unitPrice": 19.99, "quantity": 2 },
+    { "productId": 3, "name": "Ceramic Coffee Mug", "unitPrice": 12.50, "quantity": 1 }
+  ]
+}
+
+### No lines: expect 400 with an error for lines
+
+POST {{Ordering_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Ada Lovelace",
+  "customerEmail": "ada@example.com",
+  "shippingAddress": "1 Analytical Way, London",
+  "total": 1,
+  "lines": []
+}
+
+### Quantity 0: expect 400 with an error for lines[0].quantity
+
+POST {{Ordering_HostAddress}}/orders
+Content-Type: application/json
+
+{
+  "customerName": "Ada Lovelace",
+  "customerEmail": "ada@example.com",
+  "shippingAddress": "1 Analytical Way, London",
+  "total": 1,
+  "lines": [
+    { "productId": 1, "name": "Classic Cotton T-Shirt", "unitPrice": 19.99, "quantity": 0 },
+    { "productId": 3, "name": "Ceramic Coffee Mug", "unitPrice": 12.50, "quantity": 1 }
+  ]
+}
+
+###

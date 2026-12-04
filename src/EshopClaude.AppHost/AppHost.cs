@@ -11,7 +11,8 @@ var catalog = builder.AddDotnetProject("catalog-api", "../EshopClaude.Catalog.Ap
     .WithReference(catalogDb).WaitFor(catalogDb);
 
 var ordering = builder.AddDotnetProject("ordering-api", "../EshopClaude.Ordering.Api/EshopClaude.Ordering.Api.csproj")
-    .WithHttpHealthCheck("/health");
+    .WithHttpHealthCheck("/health")
+    .WithReference(orderDb).WaitFor(orderDb);
 
 var basket = builder.AddDotnetProject("basket-api", "../EshopClaude.Basket.Api/EshopClaude.Basket.Api.csproj")
     .WithHttpHealthCheck("/health")

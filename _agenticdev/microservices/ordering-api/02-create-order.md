@@ -1,6 +1,6 @@
 # ordering-api 02 — Create order
 
-**Status:** In progress
+**Status:** Done (1709e29)
 
 ## Goal
 Let a caller create an order, so Basket.Api's checkout has somewhere to send the basket.
@@ -30,12 +30,12 @@ ordering-api/01
   - `.http` file: new `EshopClaude.Ordering.Api.http`, with `@Ordering_HostAddress = http://localhost:5203` (the port in `launchSettings.json`, as for Catalog's `5201`).
 
 ## Scope
-- [ ] `POST /orders` takes the customer fields and the lines, as record DTOs.
-- [ ] The order is created as `Submitted`, with `CreatedAt` set to UTC now.
-- [ ] `Total` is computed from the lines. Any total the caller sends is ignored.
-- [ ] Validation: required customer fields, at least one line, quantity ≥ 1. Failures return 400.
-- [ ] Returns 201 with `{id}`.
-- [ ] `EshopClaude.Ordering.Api.http` with a create request, plus integration tests.
+- [x] `POST /orders` takes the customer fields and the lines, as record DTOs.
+- [x] The order is created as `Submitted`, with `CreatedAt` set to UTC now.
+- [x] `Total` is computed from the lines. Any total the caller sends is ignored.
+- [x] Validation: required customer fields, at least one line, quantity ≥ 1. Failures return 400.
+- [x] Returns 201 with `{id}`.
+- [x] `EshopClaude.Ordering.Api.http` with a create request, plus integration tests.
 
 ## Data model
 None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01). The request and response DTOs are the only new types:
@@ -87,14 +87,14 @@ None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01). The req
 No AppHost change: the `ordering-api` registration from ordering-api/01 is enough.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 9 test cases passed: a valid create returns 201 with an id and a `Location` header; a blank customer field (3 cases), no lines (2 cases), a quantity of 0, and a 101-character name each return 400; a caller-sent `total` is accepted and ignored.
-- [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] `EshopClaude.Ordering.Api.http` → the valid request returns `201 Created` with a `Location: /orders/<guid>` header and body `{"id":"<guid>"}`; the three invalid requests return `400 Bad Request` with `application/problem+json` and an `errors` object naming `customerName`, `lines` and `lines[0].quantity` respectively. CLI equivalent: `curl -s -i -X POST http://localhost:5203/orders -H "Content-Type: application/json" -d '{"customerName":"Ada Lovelace","customerEmail":"ada@example.com","shippingAddress":"1 Analytical Way, London","lines":[{"productId":1,"name":"Classic Cotton T-Shirt","unitPrice":19.99,"quantity":2}]}'`.
-- [ ] pgAdmin Query Tool on `orderingdb`, after one manual valid create: `SELECT o."Status", o."CreatedAt", COUNT(l."Id") AS lines, SUM(l."UnitPrice" * l."Quantity") AS total FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."Id" GROUP BY o."Id", o."Status", o."CreatedAt";` → one row, `Submitted`, a `CreatedAt` in UTC close to now, `2` lines, total `52.48` (the sent `total` of `1` was ignored). After the invalid requests, `SELECT COUNT(*) FROM "Orders";` is still `1`.
-- [ ] Dashboard → `ordering-api` → Traces: the `POST /orders` trace shows the HTTP span and the Npgsql database spans for the insert.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 9 test cases passed: a valid create returns 201 with an id and a `Location` header; a blank customer field (3 cases), no lines (2 cases), a quantity of 0, and a 101-character name each return 400; a caller-sent `total` is accepted and ignored.
+- [x] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
+- [x] `EshopClaude.Ordering.Api.http` → the valid request returns `201 Created` with a `Location: /orders/<guid>` header and body `{"id":"<guid>"}`; the three invalid requests return `400 Bad Request` with `application/problem+json` and an `errors` object naming `customerName`, `lines` and `lines[0].quantity` respectively. CLI equivalent: `curl -s -i -X POST http://localhost:5203/orders -H "Content-Type: application/json" -d '{"customerName":"Ada Lovelace","customerEmail":"ada@example.com","shippingAddress":"1 Analytical Way, London","lines":[{"productId":1,"name":"Classic Cotton T-Shirt","unitPrice":19.99,"quantity":2}]}'`.
+- [x] pgAdmin Query Tool on `orderingdb`, after one manual valid create: `SELECT o."Status", o."CreatedAt", COUNT(l."Id") AS lines, SUM(l."UnitPrice" * l."Quantity") AS total FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."Id" GROUP BY o."Id", o."Status", o."CreatedAt";` → one row per valid create sent, each `Submitted`, with a `CreatedAt` in UTC close to now, `2` lines and total `52.48` (the sent `total` of `1` was ignored). The invalid requests add no row: `SELECT COUNT(*) FROM "Orders";` equals the number of valid creates sent.
+- [x] Dashboard → `ordering-api` → Traces: the `POST /orders` trace shows the HTTP span and the Npgsql database spans for the insert.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
 
 ## References
 - PROJECT.md §5.3 (Ordering.Api: `POST /orders` creates the order as `Submitted`, returns 201 with `{id}`; `Total` computed by Ordering), §6 steps 4–5 (the request Basket.Api will send), §1 "Deliberately left out" (validation beyond basics).

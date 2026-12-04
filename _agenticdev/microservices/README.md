@@ -8,7 +8,7 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | catalog-api | [02 — Product seed](catalog-api/02-product-seed.md) | `feature/catalog-api-02-product-seed` | Done |
 | catalog-api | [03 — List products](catalog-api/03-list-products.md) | `feature/catalog-api-03-list-products` | Done |
 | catalog-api | [04 — Get product](catalog-api/04-get-product.md) | `feature/catalog-api-04-get-product` | Done |
-| ordering-api | [01 — Order schema](ordering-api/01-order-schema.md) | `feature/ordering-api-01-order-schema` | Not started |
+| ordering-api | [01 — Order schema](ordering-api/01-order-schema.md) | `feature/ordering-api-01-order-schema` | In progress |
 | ordering-api | [02 — Create order](ordering-api/02-create-order.md) | `feature/ordering-api-02-create-order` | Not started |
 | ordering-api | [03 — Get order](ordering-api/03-get-order.md) | `feature/ordering-api-03-get-order` | Not started |
 | ordering-api | [04 — List orders](ordering-api/04-list-orders.md) | `feature/ordering-api-04-list-orders` | Not started |

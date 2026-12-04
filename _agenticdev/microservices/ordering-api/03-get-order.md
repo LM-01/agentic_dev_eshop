@@ -1,6 +1,6 @@
 # ordering-api 03 — Get order
 
-**Status:** In progress
+**Status:** Done (ce1f28e)
 
 ## Goal
 Read one order back by id, so the storefront's order page and the checkout tests can show and check an order.
@@ -24,11 +24,11 @@ ordering-api/02
   - `.http` file: name the existing valid create request (`# @name createOrder`) and add `GET {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}`, plus `GET {{Ordering_HostAddress}}/orders/00000000-0000-0000-0000-000000000000` for the 404.
 
 ## Scope
-- [ ] `GET /orders/{id}` returns the full order with its lines, or 404.
-- [ ] The response is a record DTO: customer fields, `status` as a string, computed `total`, and lines as `{productId, name, unitPrice, quantity}` in insertion order.
-- [ ] A non-GUID id and an unknown GUID both return 404.
-- [ ] Add the requests to `EshopClaude.Ordering.Api.http`.
-- [ ] Integration tests, including the create-then-get round trip that checks the stored total.
+- [x] `GET /orders/{id}` returns the full order with its lines, or 404.
+- [x] The response is a record DTO: customer fields, `status` as a string, computed `total`, and lines as `{productId, name, unitPrice, quantity}` in insertion order.
+- [x] A non-GUID id and an unknown GUID both return 404.
+- [x] Add the requests to `EshopClaude.Ordering.Api.http`.
+- [x] Integration tests, including the create-then-get round trip that checks the stored total.
 
 ## Data model
 None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01). The response DTOs are the only new types:
@@ -68,14 +68,14 @@ None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01). The res
 No AppHost change: the `ordering-api` registration from ordering-api/01 is enough.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 12 test cases passed: the 9 create cases plus the create-then-get round trip (lines round-trip in order, `total` `52.48` although `1` was sent, status `Submitted`), an unknown GUID → 404, and `not-a-guid` → 404.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 12 test cases passed: the 9 create cases plus the create-then-get round trip (lines round-trip in order, `total` `52.48` although `1` was sent, status `Submitted`), an unknown GUID → 404, and `not-a-guid` → 404.
 - [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
 - [ ] `EshopClaude.Ordering.Api.http` → send the valid create, then `GET {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}` → `200 OK` with a body shaped like the example in Context: `"status": "Submitted"`, `"total": 52.48`, two lines, `createdAt` ending in `Z`. `GET {{Ordering_HostAddress}}/orders/00000000-0000-0000-0000-000000000000` → `404 Not Found`. CLI equivalents: `curl -s -i http://localhost:5203/orders/<id from the create response>` and `curl -s -i http://localhost:5203/orders/not-a-guid` (404).
 - [ ] pgAdmin Query Tool on `orderingdb`: `SELECT o."Id", SUM(l."UnitPrice" * l."Quantity") AS total FROM "Orders" o JOIN "OrderLines" l ON l."OrderId" = o."Id" GROUP BY o."Id";` → the row for the manually created order shows `52.48`, matching `total` in the GET body.
 - [ ] Dashboard → `ordering-api` → Traces: the `GET /orders/{id}` trace shows the HTTP span and an Npgsql database span for the read.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
 
 ## References
 - PROJECT.md §5.3 (Ordering.Api: `GET /orders/{id}` returns the full order, or 404; `Total` computed from the lines), §7 (the Order page that consumes it), §9 (the e2e test that reads an order).

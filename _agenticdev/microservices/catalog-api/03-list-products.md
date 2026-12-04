@@ -1,6 +1,6 @@
 # catalog-api 03 — List products
 
-**Status:** Not started
+**Status:** Done
 
 ## Goal
 Expose the whole catalog over HTTP, so the storefront's Products page has something to call.
@@ -18,9 +18,9 @@ catalog-api/02
   - Test: a new `CatalogApiTests` class in the `AppHost` collection, so it shares the single AppHost instance. It defines its own `ProductResponse` record (no shared contracts project).
 
 ## Scope
-- [ ] `GET /products` returns all products as a record DTO.
-- [ ] `EshopClaude.Catalog.Api.http` with a request for `GET /products`.
-- [ ] Integration test through the AppHost fixture.
+- [x] `GET /products` returns all products as a record DTO.
+- [x] `EshopClaude.Catalog.Api.http` with a request for `GET /products`.
+- [x] Integration test through the AppHost fixture.
 
 ## Explicit non-goals
 - No `GET /products/{id}` (catalog-api/04).
@@ -46,13 +46,13 @@ catalog-api/02
 | `_agenticdev/microservices/README.md` | Status only |
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass, including `CatalogApiTests.Get_products_returns_the_8_seeded_products`.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~CatalogApiTests"` → 1 test passed. It asserts that `GET /products` returns 8 products with non-empty names and prices above 0.
-- [ ] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
-- [ ] `EshopClaude.Catalog.Api.http` → send `GET {{Catalog_HostAddress}}/products` → `200 OK` with a JSON array of 8 objects, ids 1–8. Each has a `name`, a `description`, a `price` above 0 and an `imageUrl`. The first is `"Classic Cotton T-Shirt"` at `19.99`. The host address matches catalog-api's `http` endpoint on the dashboard. CLI equivalent: `curl -s http://localhost:5201/products`.
-- [ ] Dashboard → Traces → the catalog-api `GET /products` trace shows the HTTP server span with a child database span on postgres / `catalogdb` whose statement is a `SELECT` on `"Products"`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Catalog.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass, including `CatalogApiTests.Get_products_returns_the_8_seeded_products`.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~CatalogApiTests"` → 1 test passed. It asserts that `GET /products` returns 8 products with non-empty names and prices above 0.
+- [x] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
+- [x] `EshopClaude.Catalog.Api.http` → send `GET {{Catalog_HostAddress}}/products` → `200 OK` with a JSON array of 8 objects, ids 1–8. Each has a `name`, a `description`, a `price` above 0 and an `imageUrl`. The first is `"Classic Cotton T-Shirt"` at `19.99`. The host address matches catalog-api's `http` endpoint on the dashboard. CLI equivalent: `curl -s http://localhost:5201/products`.
+- [x] Dashboard → Traces → the catalog-api `GET /products` trace shows the HTTP server span with a child database span on postgres / `catalogdb` whose statement is a `SELECT` on `"Products"`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Catalog.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`.
 
 ## References
 - PROJECT.md §5.1 (Catalog.Api: `GET /products`).

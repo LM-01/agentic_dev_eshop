@@ -19,6 +19,13 @@ using (var scope = app.Services.CreateScope())
 
 app.MapGet("/", () => "Catalog API is running.");
 
+app.MapGet("/products", async (CatalogDbContext db, CancellationToken ct) =>
+    await db.Products
+        .AsNoTracking()
+        .OrderBy(p => p.Id)
+        .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price, p.ImageUrl))
+        .ToListAsync(ct));
+
 app.MapDefaultEndpoints();
 
 app.Run();

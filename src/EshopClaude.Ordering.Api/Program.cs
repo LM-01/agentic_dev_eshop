@@ -1,4 +1,5 @@
 using EshopClaude.Ordering.Api;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,6 +49,17 @@ app.MapPost("/orders", async (CreateOrderRequest request, OrderingDbContext db, 
     await db.SaveChangesAsync(ct);
 
     return Results.Created($"/orders/{order.Id}", new CreateOrderResponse(order.Id));
+});
+
+// The :guid constraint makes a non-GUID id a 404 from routing, so there is no 400 path.
+app.MapGet("/orders/{id:guid}", async (Guid id, OrderingDbContext db, CancellationToken ct) =>
+{
+    var order = await db.Orders
+        .AsNoTracking()
+        .Include(o => o.Lines.OrderBy(l => l.Id))
+        .FirstOrDefaultAsync(o => o.Id == id, ct);
+
+    return order is null ? Results.NotFound() : Results.Ok(OrderDto.From(order));
 });
 
 app.MapDefaultEndpoints();

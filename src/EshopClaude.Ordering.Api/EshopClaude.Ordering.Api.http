@@ -2,6 +2,7 @@
 
 ### Valid create: expect 201 with a Location header and {"id": "<guid>"}. The "total" is ignored (stored total = 52.48).
 
+# @name createOrder
 POST {{Ordering_HostAddress}}/orders
 Content-Type: application/json
 
@@ -59,5 +60,13 @@ Content-Type: application/json
     { "productId": 3, "name": "Ceramic Coffee Mug", "unitPrice": 12.50, "quantity": 1 }
   ]
 }
+
+### Get the order created by the "createOrder" request above (send that one first): expect 200, status "Submitted", total 52.48, two lines
+
+GET {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}
+
+### Get an unknown id: expect 404
+
+GET {{Ordering_HostAddress}}/orders/00000000-0000-0000-0000-000000000000
 
 ###

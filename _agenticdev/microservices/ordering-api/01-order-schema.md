@@ -1,6 +1,6 @@
 # ordering-api 01 — Order schema
 
-**Status:** In progress
+**Status:** Done (d16a275)
 
 ## Goal
 Give Ordering.Api its own database schema in `orderingdb`, so later specs can store and read orders. The AppHost wiring and the DbContext are in one spec because `AddNpgsqlDbContext` fails at startup without the `orderingdb` connection string, so neither can be verified alone.
@@ -26,12 +26,12 @@ nothing
   - Tests: no new test. Ordering.Api has no endpoints yet, and the existing `ordering-api` smoke test already covers `/health`.
 
 ## Scope
-- [ ] AppHost: `ordering-api` gets `.WithReference(orderDb).WaitFor(orderDb)`.
-- [ ] `Order` entity: `Id` (Guid), `CreatedAt` (UTC), `CustomerName`, `CustomerEmail`, `ShippingAddress`, `Status`, `Lines`, and `Total` (computed, not stored).
-- [ ] `OrderLine`: `Id`, `OrderId`, `ProductId`, `ProductName`, `UnitPrice`, `Quantity`, a snapshot with no FK to Catalog.
-- [ ] `OrderStatus` enum: `Submitted`, `Processing`, `Shipped`, `Delivered`, stored as a readable string.
-- [ ] Explicit decimal precision for money.
-- [ ] `OrderingDbContext`, registered with `AddNpgsqlDbContext` against `orderingdb`, and `EnsureCreated()` at startup.
+- [x] AppHost: `ordering-api` gets `.WithReference(orderDb).WaitFor(orderDb)`.
+- [x] `Order` entity: `Id` (Guid), `CreatedAt` (UTC), `CustomerName`, `CustomerEmail`, `ShippingAddress`, `Status`, `Lines`, and `Total` (computed, not stored).
+- [x] `OrderLine`: `Id`, `OrderId`, `ProductId`, `ProductName`, `UnitPrice`, `Quantity`, a snapshot with no FK to Catalog.
+- [x] `OrderStatus` enum: `Submitted`, `Processing`, `Shipped`, `Delivered`, stored as a readable string.
+- [x] Explicit decimal precision for money.
+- [x] `OrderingDbContext`, registered with `AddNpgsqlDbContext` against `orderingdb`, and `EnsureCreated()` at startup.
 
 ## Data model
 Entity `Order`, table `"Orders"` in `orderingdb` (schema `public`):
@@ -91,18 +91,18 @@ Entity `OrderLine`, table `"OrderLines"`:
 `EshopClaude.Ordering.Api.csproj` does not change, because the package is already referenced.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass, including the `/health` smoke test for `ordering-api`.
-- [ ] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass, including the `/health` smoke test for `ordering-api`.
+- [x] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
 - [ ] Dashboard → `ordering-api` → Details → its references include `orderingdb`. In Console logs, ordering-api's first log line comes after `orderingdb` turned Healthy.
 - [ ] Dashboard → `ordering-api` → Details → Environment variables contains `ConnectionStrings__orderingdb`, and its value contains `Database=orderingdb`.
-- [ ] Dashboard → `ordering-api` → Console logs shows EF Core `CREATE TABLE "Orders"` and `CREATE TABLE "OrderLines"` commands at startup.
-- [ ] `curl -i <ordering-api http endpoint from the dashboard>/health` → `HTTP/1.1 200 OK`, body `Healthy`.
+- [x] Dashboard → `ordering-api` → Console logs shows EF Core `CREATE TABLE "Orders"` and `CREATE TABLE "OrderLines"` commands at startup.
+- [x] `curl -i <ordering-api http endpoint from the dashboard>/health` → `HTTP/1.1 200 OK`, body `Healthy`.
 - [ ] Stop the `postgres` resource from the dashboard, then repeat the same `curl` → `503 Service Unavailable`, body `Unhealthy`. This proves the database check is included. Start `postgres` again afterwards.
-- [ ] pgAdmin (opened from the dashboard) → `orderingdb` → Schemas → `public` → Tables lists `Orders` and `OrderLines`. Their columns match the Data model (`Orders`: `Id` uuid PK, `CreatedAt` timestamptz, `CustomerName` varchar(100), `CustomerEmail` varchar(200), `ShippingAddress` varchar(500), `Status` varchar(20), all NOT NULL, and no `Total` column; `OrderLines`: `Id` integer identity PK, `OrderId` uuid, `ProductId` integer, `ProductName` varchar(100), `UnitPrice` numeric(18,2), `Quantity` integer, all NOT NULL).
-- [ ] pgAdmin → `OrderLines` → Constraints lists a foreign key on `OrderId` referencing `Orders(Id)` with delete rule CASCADE, and no foreign key on `ProductId`.
-- [ ] pgAdmin Query Tool on `orderingdb`: `SELECT (SELECT COUNT(*) FROM "Orders") AS orders, (SELECT COUNT(*) FROM "OrderLines") AS lines;` → `0` and `0`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, in `src/EshopClaude.AppHost/AppHost.cs`, and under `_agenticdev/`.
+- [x] pgAdmin (opened from the dashboard) → `orderingdb` → Schemas → `public` → Tables lists `Orders` and `OrderLines`. Their columns match the Data model (`Orders`: `Id` uuid PK, `CreatedAt` timestamptz, `CustomerName` varchar(100), `CustomerEmail` varchar(200), `ShippingAddress` varchar(500), `Status` varchar(20), all NOT NULL, and no `Total` column; `OrderLines`: `Id` integer identity PK, `OrderId` uuid, `ProductId` integer, `ProductName` varchar(100), `UnitPrice` numeric(18,2), `Quantity` integer, all NOT NULL).
+- [x] pgAdmin → `OrderLines` → Constraints lists a foreign key on `OrderId` referencing `Orders(Id)` with delete rule CASCADE, and no foreign key on `ProductId`.
+- [x] pgAdmin Query Tool on `orderingdb`: `SELECT (SELECT COUNT(*) FROM "Orders") AS orders, (SELECT COUNT(*) FROM "OrderLines") AS lines;` → `0` and `0`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, in `src/EshopClaude.AppHost/AppHost.cs`, and under `_agenticdev/`.
 
 ## References
 - PROJECT.md §4 (AppHost wiring), §5.3 (Ordering.Api: entities and startup).

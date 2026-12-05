@@ -94,4 +94,12 @@ Content-Type: application/json
 
 { "status": "Shipped" }
 
+### Delete the "createOrder" order (send that one first): expect 204 with no body; sending it again, or a GET of the same id, expects 404
+
+DELETE {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}
+
+### Unknown id: expect 404
+
+DELETE {{Ordering_HostAddress}}/orders/00000000-0000-0000-0000-000000000000
+
 ###

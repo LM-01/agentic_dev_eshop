@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 
 namespace EshopClaude.Tests;
 
@@ -212,6 +213,128 @@ public sealed class OrderingApiTests(AppHostFixture fixture)
         Assert.Equal(single.Status, item.Status);
         Assert.Equal(single.Total, item.Total);
         Assert.Equal(single.Lines, item.Lines); // OrderLineResponse is a record, compared per element
+    }
+
+    [Fact]
+    public async Task Update_status_returns_the_updated_order_and_get_shows_it()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+        var id = await CreateOrderAsync(client, ValidOrderFields());
+        var before = await client.GetFromJsonAsync<OrderResponse>($"/orders/{id}");
+        Assert.NotNull(before);
+
+        var response = await PatchStatusAsync(client, $"/orders/{id}/status", "Shipped");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<OrderResponse>();
+        Assert.NotNull(body);
+        Assert.Equal("Shipped", body.Status);
+        Assert.Equal(before.Id, body.Id);
+        Assert.Equal(before.CreatedAt, body.CreatedAt);
+        Assert.Equal(before.CustomerName, body.CustomerName);
+        Assert.Equal(before.CustomerEmail, body.CustomerEmail);
+        Assert.Equal(before.ShippingAddress, body.ShippingAddress);
+        Assert.Equal(before.Total, body.Total);
+        Assert.Equal(before.Lines, body.Lines);
+
+        var after = await client.GetFromJsonAsync<OrderResponse>($"/orders/{id}");
+        Assert.NotNull(after);
+        Assert.Equal("Shipped", after.Status);
+    }
+
+    [Theory]
+    [InlineData("Submitted")]
+    [InlineData("Processing")]
+    [InlineData("Shipped")]
+    [InlineData("Delivered")]
+    public async Task Update_status_accepts_every_status_from_any_status(string status)
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+        var id = await CreateOrderAsync(client, ValidOrderFields());
+
+        // Delivered first, so Submitted is a step backwards and Delivered repeats the same value.
+        var toDelivered = await PatchStatusAsync(client, $"/orders/{id}/status", "Delivered");
+        Assert.Equal(HttpStatusCode.OK, toDelivered.StatusCode);
+
+        var response = await PatchStatusAsync(client, $"/orders/{id}/status", status);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<OrderResponse>();
+        Assert.NotNull(body);
+        Assert.Equal(status, body.Status);
+    }
+
+    [Theory]
+    [InlineData("Bogus")]
+    [InlineData("shipped")]
+    [InlineData("2")]
+    [InlineData("Shipped,Delivered")]
+    [InlineData(" ")]
+    [InlineData(null)]
+    public async Task Update_status_with_invalid_value_returns_400(string? status)
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+        var id = await CreateOrderAsync(client, ValidOrderFields());
+
+        var response = await PatchStatusAsync(client, $"/orders/{id}/status", status);
+
+        await AssertStatusErrorAsync(response);
+        var after = await client.GetFromJsonAsync<OrderResponse>($"/orders/{id}");
+        Assert.NotNull(after);
+        Assert.Equal("Submitted", after.Status);
+    }
+
+    [Fact]
+    public async Task Update_status_without_status_property_returns_400()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+        var id = await CreateOrderAsync(client, ValidOrderFields());
+
+        var response = await client.PatchAsync($"/orders/{id}/status", JsonContent.Create(new { }));
+
+        await AssertStatusErrorAsync(response);
+    }
+
+    [Fact]
+    public async Task Update_status_with_unknown_id_returns_404()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+
+        var response = await PatchStatusAsync(client, $"/orders/{Guid.NewGuid()}/status", "Shipped");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_status_with_invalid_value_and_unknown_id_returns_400()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+
+        // The body is validated before the order is looked up.
+        var response = await PatchStatusAsync(client, $"/orders/{Guid.NewGuid()}/status", "Bogus");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Update_status_with_non_guid_id_returns_404()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+
+        var response = await PatchStatusAsync(client, "/orders/not-a-guid/status", "Shipped");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private static Task<HttpResponseMessage> PatchStatusAsync(HttpClient client, string url, string? status) =>
+        client.PatchAsync(url, JsonContent.Create(new { status }));
+
+    private static async Task AssertStatusErrorAsync(HttpResponseMessage response)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True(json.RootElement.GetProperty("errors").TryGetProperty("status", out _), "errors has a status key");
     }
 
     private static async Task<Guid> CreateOrderAsync(HttpClient client, Dictionary<string, object> order)

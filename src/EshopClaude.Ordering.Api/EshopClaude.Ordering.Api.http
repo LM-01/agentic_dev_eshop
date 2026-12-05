@@ -73,4 +73,25 @@ GET {{Ordering_HostAddress}}/orders/00000000-0000-0000-0000-000000000000
 
 GET {{Ordering_HostAddress}}/orders
 
+### Set the status of the "createOrder" order (send that one first): expect 200 with "status": "Shipped"
+
+PATCH {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Shipped" }
+
+### Invalid status: expect 400 with an error for status
+
+PATCH {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}/status
+Content-Type: application/json
+
+{ "status": "Bogus" }
+
+### Unknown id: expect 404
+
+PATCH {{Ordering_HostAddress}}/orders/00000000-0000-0000-0000-000000000000/status
+Content-Type: application/json
+
+{ "status": "Shipped" }
+
 ###

@@ -69,4 +69,8 @@ GET {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}
 
 GET {{Ordering_HostAddress}}/orders/00000000-0000-0000-0000-000000000000
 
+### List all orders (send "createOrder" first): expect 200 with a JSON array, newest order first
+
+GET {{Ordering_HostAddress}}/orders
+
 ###

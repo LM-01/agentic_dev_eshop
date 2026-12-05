@@ -62,6 +62,19 @@ app.MapGet("/orders/{id:guid}", async (Guid id, OrderingDbContext db, Cancellati
     return order is null ? Results.NotFound() : Results.Ok(OrderDto.From(order));
 });
 
+// Newest first; Id breaks ties. Total is computed from the lines, so the mapping runs in memory.
+app.MapGet("/orders", async (OrderingDbContext db, CancellationToken ct) =>
+{
+    var orders = await db.Orders
+        .AsNoTracking()
+        .Include(o => o.Lines.OrderBy(l => l.Id))
+        .OrderByDescending(o => o.CreatedAt)
+        .ThenBy(o => o.Id)
+        .ToListAsync(ct);
+
+    return Results.Ok(orders.Select(OrderDto.From).ToList());
+});
+
 app.MapDefaultEndpoints();
 
 app.Run();

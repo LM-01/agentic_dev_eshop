@@ -104,6 +104,15 @@ app.MapPatch("/orders/{id:guid}/status", async (Guid id, UpdateOrderStatusReques
     return Results.Ok(OrderDto.From(order));
 });
 
+// One SQL DELETE; the FK cascade removes the lines. 0 rows means no such order.
+// A non-GUID id is a 404 from routing, so there is no 400 path.
+app.MapDelete("/orders/{id:guid}", async (Guid id, OrderingDbContext db, CancellationToken ct) =>
+{
+    var deleted = await db.Orders.Where(o => o.Id == id).ExecuteDeleteAsync(ct);
+
+    return deleted == 0 ? Results.NotFound() : Results.NoContent();
+});
+
 app.MapDefaultEndpoints();
 
 app.Run();

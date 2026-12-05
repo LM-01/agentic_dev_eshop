@@ -326,6 +326,76 @@ public sealed class OrderingApiTests(AppHostFixture fixture)
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Delete_order_returns_204_then_get_and_list_no_longer_contain_it()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+        var id = await CreateOrderAsync(client, ValidOrderFields());
+
+        var response = await client.DeleteAsync($"/orders/{id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(string.Empty, await response.Content.ReadAsStringAsync());
+        var get = await client.GetAsync($"/orders/{id}");
+        Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
+        var list = await client.GetFromJsonAsync<List<OrderResponse>>("/orders");
+        Assert.NotNull(list);
+        Assert.DoesNotContain(list, o => o.Id == id);
+    }
+
+    [Fact]
+    public async Task Delete_order_with_unknown_id_returns_404()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+
+        var response = await client.DeleteAsync($"/orders/{Guid.NewGuid()}");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_order_twice_returns_404_the_second_time()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+        var id = await CreateOrderAsync(client, ValidOrderFields());
+
+        var first = await client.DeleteAsync($"/orders/{id}");
+        var second = await client.DeleteAsync($"/orders/{id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, first.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, second.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_order_leaves_other_orders_intact()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+        var firstId = await CreateOrderAsync(client, ValidOrderFields());
+        var secondId = await CreateOrderAsync(client, ValidOrderFields());
+        var before = await client.GetFromJsonAsync<OrderResponse>($"/orders/{secondId}");
+        Assert.NotNull(before);
+
+        var response = await client.DeleteAsync($"/orders/{firstId}");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var after = await client.GetFromJsonAsync<OrderResponse>($"/orders/{secondId}");
+        Assert.NotNull(after);
+        Assert.Equal(before.Id, after.Id);
+        Assert.Equal(before.Lines, after.Lines);
+        var deleted = await client.GetAsync($"/orders/{firstId}");
+        Assert.Equal(HttpStatusCode.NotFound, deleted.StatusCode);
+    }
+
+    [Fact]
+    public async Task Delete_order_with_non_guid_id_returns_404()
+    {
+        using var client = fixture.App.CreateHttpClient("ordering-api");
+
+        var response = await client.DeleteAsync("/orders/not-a-guid");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
     private static Task<HttpResponseMessage> PatchStatusAsync(HttpClient client, string url, string? status) =>
         client.PatchAsync(url, JsonContent.Create(new { status }));
 

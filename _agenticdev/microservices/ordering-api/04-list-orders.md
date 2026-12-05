@@ -1,6 +1,6 @@
 # ordering-api 04 — List orders
 
-**Status:** In progress
+**Status:** Done (4fb0eae)
 
 ## Goal
 List every order, completing the CRUD read side of Ordering.Api. The storefront does not use it (PROJECT.md §5.3: "CRUD list; not used by the storefront"), so it exists for the API's completeness and for inspection. Each item has the same shape as `GET /orders/{id}`.
@@ -21,10 +21,10 @@ ordering-api/03
   - Tests: the AppHost is shared, so no test may assert the list's count or that it is empty. Tests assert that the orders they created are present, and the ordering is checked on the whole list.
 
 ## Scope
-- [ ] `GET /orders` returns all orders as a JSON array of `OrderDto` (full order with lines), newest first.
+- [x] `GET /orders` returns all orders as a JSON array of `OrderDto` (full order with lines), newest first.
 - [ ] No orders returns `200 OK` with `[]`, never 404.
-- [ ] Add the request to `EshopClaude.Ordering.Api.http`.
-- [ ] Integration tests through the AppHost fixture.
+- [x] Add the request to `EshopClaude.Ordering.Api.http`.
+- [x] Integration tests through the AppHost fixture.
 
 ## Data model
 None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01), and the response reuses `OrderDto` and `OrderLineDto` from ordering-api/03. No new types.
@@ -56,15 +56,15 @@ None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01), and the
 No AppHost change: the `ordering-api` registration from ordering-api/01 is enough.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 14 test cases passed: the 12 existing ones plus `List_orders_includes_created_orders_newest_first` and `List_orders_item_matches_get_order_by_id`.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 14 test cases passed: the 12 existing ones plus `List_orders_includes_created_orders_newest_first` and `List_orders_item_matches_get_order_by_id`.
 - [ ] `aspire run` from `src/` → `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy on the dashboard.
 - [ ] `EshopClaude.Ordering.Api.http` → send the `createOrder` request twice, then `GET {{Ordering_HostAddress}}/orders` → `200 OK` with a JSON array of 2 objects, the second order created first in the array. Each object has `id`, `createdAt` ending in `Z`, the three customer fields, `"status": "Submitted"`, `"total": 52.48` and two lines. CLI equivalent: `curl -s http://localhost:5203/orders`.
 - [ ] On a clean `aspire run`, before any order is created, `curl -s -i http://localhost:5203/orders` → `200 OK` with body `[]`.
 - [ ] pgAdmin Query Tool on `orderingdb`: `SELECT COUNT(*) FROM "Orders";` → the count equals the length of the `GET /orders` array.
 - [ ] Dashboard → `ordering-api` → Traces: the `GET /orders` trace shows the HTTP span and an Npgsql database span reading `"Orders"`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
 
 ## References
 - PROJECT.md §5.3 (Ordering.Api: `GET /orders` returns all orders, a CRUD list not used by the storefront; `Total` computed from the lines), §8 (records for DTOs).

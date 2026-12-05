@@ -1,6 +1,6 @@
 # ordering-api 05 — Update order status
 
-**Status:** In progress
+**Status:** Done (7318530)
 
 ## Goal
 Let a caller set an order's status, so the storefront's **Advance status** button can move an order along for the demo. PROJECT.md §1 says status is changed manually, for show: this is the only endpoint that changes it, and it has no workflow behind it.
@@ -25,12 +25,12 @@ ordering-api/04
   - Tests: the AppHost is shared, so each test creates its own order and asserts only on that order's id.
 
 ## Scope
-- [ ] `PATCH /orders/{id}/status` with `{status}` sets any valid `OrderStatus` value and returns `200 OK` with the full updated order (`OrderDto`).
-- [ ] The status must be an exact, case-sensitive `OrderStatus` name. Anything else, including a missing or `null` status, returns 400 with an error under `status`.
-- [ ] An unknown id returns 404. An invalid status on an unknown id returns 400 (the body is validated first).
-- [ ] Any valid status is accepted from any status: no transition rules.
-- [ ] Add the requests to `EshopClaude.Ordering.Api.http`.
-- [ ] Integration tests through the AppHost fixture.
+- [x] `PATCH /orders/{id}/status` with `{status}` sets any valid `OrderStatus` value and returns `200 OK` with the full updated order (`OrderDto`).
+- [x] The status must be an exact, case-sensitive `OrderStatus` name. Anything else, including a missing or `null` status, returns 400 with an error under `status`.
+- [x] An unknown id returns 404. An invalid status on an unknown id returns 400 (the body is validated first).
+- [x] Any valid status is accepted from any status: no transition rules.
+- [x] Add the requests to `EshopClaude.Ordering.Api.http`.
+- [x] Integration tests through the AppHost fixture.
 
 ## Data model
 None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01): `Order.Status` is already stored as a string. The only new type is the request record, and the response reuses `OrderDto` from ordering-api/03.
@@ -79,15 +79,15 @@ None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01): `Order.
 No AppHost change: the `ordering-api` registration from ordering-api/01 is enough.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 29 test cases passed: the 14 existing ones plus 15 new ones (1 for the round trip, 4 for every-status, 6 for invalid values, 1 for a missing `status`, 1 for an unknown id, 1 for invalid value on an unknown id, 1 for a non-GUID id).
-- [ ] `aspire run` from `src/` → `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy on the dashboard.
-- [ ] `EshopClaude.Ordering.Api.http` → send `createOrder`, then the three PATCH requests: the first returns `200 OK` with the full order and `"status": "Shipped"`; the second returns `400 Bad Request` with `application/problem+json` and an `errors` object with the key `status`; the third returns `404 Not Found`. CLI equivalent of the first: `curl -s -i -X PATCH http://localhost:5203/orders/<id>/status -H "Content-Type: application/json" -d '{"status":"Shipped"}'`.
-- [ ] `GET {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}` after the successful PATCH → `200 OK` with `"status": "Shipped"` and the same `total` (52.48) and two lines as before.
-- [ ] pgAdmin Query Tool on `orderingdb`: `SELECT "Id", "Status" FROM "Orders" WHERE "Id" = '<id>';` after the successful PATCH → one row with `Status` equal to the text `Shipped`, not a number. After the invalid-status request, the same query still shows the previous value.
-- [ ] Dashboard → `ordering-api` → Traces: the PATCH trace shows the HTTP span and Npgsql database spans for the select and the update of `"Orders"`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 29 test cases passed: the 14 existing ones plus 15 new ones (1 for the round trip, 4 for every-status, 6 for invalid values, 1 for a missing `status`, 1 for an unknown id, 1 for invalid value on an unknown id, 1 for a non-GUID id).
+- [x] `aspire run` from `src/` → `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy on the dashboard.
+- [x] `EshopClaude.Ordering.Api.http` → send `createOrder`, then the three PATCH requests: the first returns `200 OK` with the full order and `"status": "Shipped"`; the second returns `400 Bad Request` with `application/problem+json` and an `errors` object with the key `status`; the third returns `404 Not Found`. CLI equivalent of the first: `curl -s -i -X PATCH http://localhost:5203/orders/<id>/status -H "Content-Type: application/json" -d '{"status":"Shipped"}'`.
+- [x] `GET {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}` after the successful PATCH → `200 OK` with `"status": "Shipped"` and the same `total` (52.48) and two lines as before.
+- [x] pgAdmin Query Tool on `orderingdb`: `SELECT "Id", "Status" FROM "Orders" WHERE "Id" = '<id>';` after the successful PATCH → one row with `Status` equal to the text `Shipped`, not a number. After the invalid-status request, the same query still shows the previous value.
+- [x] Dashboard → `ordering-api` → Traces: the PATCH trace shows the HTTP span and Npgsql database spans for the select and the update of `"Orders"`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
 
 ## References
 - PROJECT.md §5.3 (Ordering.Api: `PATCH /orders/{id}/status` sets the status to a valid enum value, no transition rules, 400 on an unknown value; `OrderStatus` enum), §1 "Deliberately left out" (status changed manually, for show; input validation limited to a valid status value), §7 (the order page's **Advance status** button, the consumer).

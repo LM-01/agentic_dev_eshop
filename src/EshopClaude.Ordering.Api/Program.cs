@@ -75,6 +75,35 @@ app.MapGet("/orders", async (OrderingDbContext db, CancellationToken ct) =>
     return Results.Ok(orders.Select(OrderDto.From).ToList());
 });
 
+// Sets any valid status from any status (no transition rules). The body is validated before the lookup,
+// so an invalid status is 400 even for an unknown id. A non-GUID id is a 404 from routing.
+app.MapPatch("/orders/{id:guid}/status", async (Guid id, UpdateOrderStatusRequest request, OrderingDbContext db, CancellationToken ct) =>
+{
+    // Exact, case-sensitive names only: Enum.TryParse alone would accept numbers and comma lists.
+    var validNames = Enum.GetNames<OrderStatus>();
+    if (request.Status is null || !validNames.Contains(request.Status, StringComparer.Ordinal))
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["status"] = [$"Status must be one of: {string.Join(", ", validNames)}."]
+        });
+    }
+
+    var order = await db.Orders
+        .Include(o => o.Lines.OrderBy(l => l.Id))
+        .FirstOrDefaultAsync(o => o.Id == id, ct);
+
+    if (order is null)
+    {
+        return Results.NotFound();
+    }
+
+    order.Status = Enum.Parse<OrderStatus>(request.Status);
+    await db.SaveChangesAsync(ct);
+
+    return Results.Ok(OrderDto.From(order));
+});
+
 app.MapDefaultEndpoints();
 
 app.Run();

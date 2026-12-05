@@ -35,7 +35,7 @@ The three skills are manual-only, so you cannot invoke them by name. For each ph
 4. **Gate two.** The plan is the gate: present it for my approval. On no, stop; the branch and spec commit stay.
 5. **/finish-spec.** Follow `finish-spec`, including its own confirmation before the merge and push.
 6. **Refusals.** If any phase refuses (a `Refused:` line, a failed preflight, or a stop on a Done or ambiguous spec), stop at once. Report which skill refused and why. Never work around it, and never run the next phase.
-7. **Close-out.** Print the report from `finish-spec` step 8 unchanged.
+7. **Close-out.** Print the report from `finish-spec` step 9 unchanged.
 
 ## When not to use this
 Run the skills by hand, one at a time, when:

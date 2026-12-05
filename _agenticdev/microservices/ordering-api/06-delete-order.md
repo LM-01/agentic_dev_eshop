@@ -1,6 +1,6 @@
 # ordering-api 06 — Delete order
 
-**Status:** In progress
+**Status:** Done (14e27e3)
 
 ## Goal
 Delete an order by id, the last CRUD operation of Ordering.Api. PROJECT.md §5.3 lists `DELETE /orders/{id}` as "not used by the storefront": it exists to complete the CRUD surface, and nothing in Web or Basket calls it.
@@ -22,11 +22,11 @@ ordering-api/05
   - Proof that the lines are gone: a manual pgAdmin check in the Definition of Done (count of `OrderLines` for the order id, before and after). No test reads the database, and none is added to do so.
 
 ## Scope
-- [ ] `DELETE /orders/{id}` deletes the order and, through the existing cascade, its lines, and returns 204 with an empty body.
-- [ ] An unknown id returns 404, and so does deleting the same id a second time. A non-GUID id returns 404 from routing.
-- [ ] Deleting one order leaves every other order untouched.
-- [ ] Add the requests to `EshopClaude.Ordering.Api.http`.
-- [ ] Integration tests through the AppHost fixture.
+- [x] `DELETE /orders/{id}` deletes the order and, through the existing cascade, its lines, and returns 204 with an empty body.
+- [x] An unknown id returns 404, and so does deleting the same id a second time. A non-GUID id returns 404 from routing.
+- [x] Deleting one order leaves every other order untouched.
+- [x] Add the requests to `EshopClaude.Ordering.Api.http`.
+- [x] Integration tests through the AppHost fixture.
 
 ## Data model
 None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01). The `OrderLines` cascade delete is already configured; nothing is added to the model. No new request or response type.
@@ -50,7 +50,7 @@ None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01). The `Or
    - `Delete_order_returns_204_then_get_and_list_no_longer_contain_it`: create an order; DELETE `/orders/{id}` → 204 with an empty body; GET `/orders/{id}` → 404; GET `/orders` → 200, and the list, read as `List<OrderResponse>`, contains no order with that id.
    - `Delete_order_with_unknown_id_returns_404`: DELETE `/orders/{Guid.NewGuid()}` → 404.
    - `Delete_order_twice_returns_404_the_second_time`: create an order; DELETE → 204; DELETE again → 404.
-   - `Delete_order_leaves_other_orders_intact`: create two orders; DELETE the first → 204; GET the second → 200 with its own id and its two lines; GET the first → 404.
+   - `Delete_order_leaves_other_orders_intact`: create two orders; DELETE the first → 204; GET the second → 200 with its own id and the same lines as before the delete (`ValidOrderFields()` builds one line); GET the first → 404.
    - `Delete_order_with_non_guid_id_returns_404`: DELETE `/orders/not-a-guid` → 404.
 4. **Verify and close:** run the Definition of Done, then set Status to Done here and in `_agenticdev/microservices/README.md` (WOW.md cycle steps 7–8).
 
@@ -66,15 +66,15 @@ None. The `Order` and `OrderLine` schema is unchanged (ordering-api/01). The `Or
 No AppHost change: the `ordering-api` registration from ordering-api/01 is enough.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 34 test cases passed: the 29 existing ones plus 5 new ones (delete then get and list, unknown id, second delete, other orders intact, non-GUID id).
-- [ ] `aspire run` from `src/` → `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy on the dashboard.
-- [ ] `EshopClaude.Ordering.Api.http` → send `createOrder`, then the first DELETE: `204 No Content` with an empty body. Sending it a second time returns `404 Not Found`, and the second DELETE (all-zero GUID) returns `404 Not Found`. CLI equivalent of the first: `curl -s -i -X DELETE http://localhost:5203/orders/<id>` → `HTTP/1.1 204 No Content`.
-- [ ] `GET {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}` after the successful DELETE → `404 Not Found`.
-- [ ] pgAdmin Query Tool on `orderingdb`, with `<id>` the order created by `createOrder`: `SELECT COUNT(*) FROM "OrderLines" WHERE "OrderId" = '<id>';` before the DELETE → 2, after → 0. `SELECT COUNT(*) FROM "Orders" WHERE "Id" = '<id>';` before → 1, after → 0.
-- [ ] Dashboard → `ordering-api` → Traces: the DELETE trace shows the HTTP span and one Npgsql span for the `DELETE FROM "Orders"` statement.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~OrderingApiTests"` → 34 test cases passed: the 29 existing ones plus 5 new ones (delete then get and list, unknown id, second delete, other orders intact, non-GUID id).
+- [x] `aspire run` from `src/` → `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy on the dashboard.
+- [x] `EshopClaude.Ordering.Api.http` → send `createOrder`, then the first DELETE: `204 No Content` with an empty body. Sending it a second time returns `404 Not Found`, and the second DELETE (all-zero GUID) returns `404 Not Found`. CLI equivalent of the first: `curl -s -i -X DELETE http://localhost:5203/orders/<id>` → `HTTP/1.1 204 No Content`.
+- [x] `GET {{Ordering_HostAddress}}/orders/{{createOrder.response.body.$.id}}` after the successful DELETE → `404 Not Found`.
+- [x] pgAdmin Query Tool on `orderingdb`, with `<id>` the order created by `createOrder`: `SELECT COUNT(*) FROM "OrderLines" WHERE "OrderId" = '<id>';` before the DELETE → 2, after → 0. `SELECT COUNT(*) FROM "Orders" WHERE "Id" = '<id>';` before → 1, after → 0.
+- [x] Dashboard → `ordering-api` → Traces: the DELETE trace shows the HTTP span and one Npgsql span for the `DELETE FROM "Orders"` statement.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
 
 ## References
 - PROJECT.md §5.3 (Ordering.Api: `DELETE /orders/{id}` deletes the order, 204, not used by the storefront; plain CRUD with no business workflow), §1 "Deliberately left out" (order cancel/delete in the UI).

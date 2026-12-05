@@ -13,7 +13,7 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | ordering-api | [03 — Get order](ordering-api/03-get-order.md) | `feature/ordering-api-03-get-order` | Done (ce1f28e) |
 | ordering-api | [04 — List orders](ordering-api/04-list-orders.md) | `feature/ordering-api-04-list-orders` | Done (4fb0eae) |
 | ordering-api | [05 — Update order status](ordering-api/05-update-order-status.md) | `feature/ordering-api-05-update-order-status` | Done (7318530) |
-| ordering-api | [06 — Delete order](ordering-api/06-delete-order.md) | `feature/ordering-api-06-delete-order` | In progress |
+| ordering-api | [06 — Delete order](ordering-api/06-delete-order.md) | `feature/ordering-api-06-delete-order` | Done (14e27e3) |
 | ordering-api | [07 — Null order line validation](ordering-api/07-null-order-line-validation.md) | `feature/ordering-api-07-null-order-line-validation` | Not started |
 | basket-api | [01 — Basket store](basket-api/01-basket-store.md) | `feature/basket-api-01-basket-store` | Not started |
 | basket-api | [02 — Add to cart](basket-api/02-add-to-cart.md) | `feature/basket-api-02-add-to-cart` | Not started |

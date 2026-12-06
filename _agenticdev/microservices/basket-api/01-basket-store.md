@@ -1,6 +1,6 @@
 # basket-api 01 — Basket store
 
-**Status:** In progress
+**Status:** Done (afb2cf1)
 
 ## Goal
 Give Basket.Api its Redis-backed basket and a way to read it, so later specs can change the basket. The store and `GET /basket` are in one spec because the store has no observable behaviour until an endpoint reads it.
@@ -23,12 +23,12 @@ nothing
   - `.http` file: new `EshopClaude.Basket.Api.http` with `@Basket_HostAddress = http://localhost:5202` (the `http` launch profile port) and `GET {{Basket_HostAddress}}/basket`.
 
 ## Scope
-- [ ] AppHost: `basket-api` gets `.WithReference(cache).WaitFor(cache)`.
-- [ ] `AddRedisClient("cache")` in Basket.Api.
-- [ ] `Basket` and `BasketItem` records (`ProductId`, `Name`, `UnitPrice`, `Quantity`) and a `BasketDto` that carries the computed total.
-- [ ] A basket store that loads, saves and deletes the JSON value under the fixed key `basket:demo`. A missing key means an empty basket.
-- [ ] `GET /basket` returns the basket with its computed total.
-- [ ] `EshopClaude.Basket.Api.http`, an integration test and a unit test for the total (the latter needs a `ProjectReference` to Basket.Api in the Tests project).
+- [x] AppHost: `basket-api` gets `.WithReference(cache).WaitFor(cache)`.
+- [x] `AddRedisClient("cache")` in Basket.Api.
+- [x] `Basket` and `BasketItem` records (`ProductId`, `Name`, `UnitPrice`, `Quantity`) and a `BasketDto` that carries the computed total.
+- [x] A basket store that loads, saves and deletes the JSON value under the fixed key `basket:demo`. A missing key means an empty basket.
+- [x] `GET /basket` returns the basket with its computed total.
+- [x] `EshopClaude.Basket.Api.http`, an integration test and a unit test for the total (the latter needs a `ProjectReference` to Basket.Api in the Tests project).
 
 ## Data model
 Stored in Redis as one JSON string under the key `basket:demo` (no TTL, no volume). Nothing is stored for an empty basket; the key does not exist.
@@ -88,17 +88,17 @@ Example empty response: `{"items":[],"total":0}`.
 `EshopClaude.Basket.Api.csproj` does not change, because the Redis package is already referenced.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass, including the `/health` smoke test for `basket-api`.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 1 test passed: `GET /basket` on a fresh run returns 200 with `items` empty and `total` 0.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketDtoTests"` → passes: the total equals the sum of unit price × quantity (54.98 for the example lines, 0 for none).
-- [ ] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
-- [ ] Dashboard → `basket-api` → Details → its references include `cache`. In Console logs, basket-api's first log line comes after `cache` turned Healthy.
-- [ ] Dashboard → `basket-api` → Details → Environment variables contains `ConnectionStrings__cache`.
-- [ ] `curl -i <basket-api http endpoint from the dashboard>/health` → `HTTP/1.1 200 OK`, body `Healthy`.
-- [ ] Stop the `cache` resource from the dashboard, then repeat the same `curl` → `503 Service Unavailable`, body `Unhealthy`. This proves the Redis check is included. Start `cache` again afterwards.
-- [ ] `EshopClaude.Basket.Api.http` → `GET {{Basket_HostAddress}}/basket` → `200 OK` with `{"items":[],"total":0}`. CLI equivalent: `curl -s -i http://localhost:5202/basket`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/`, in `src/EshopClaude.AppHost/AppHost.cs`, and under `_agenticdev/`.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass, including the `/health` smoke test for `basket-api`.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 1 test passed: `GET /basket` on a fresh run returns 200 with `items` empty and `total` 0.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketDtoTests"` → passes: the total equals the sum of unit price × quantity (54.98 for the example lines, 0 for none).
+- [x] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
+- [x] Dashboard → `basket-api` → Details → its references include `cache`. In Console logs, basket-api's first log line comes after `cache` turned Healthy.
+- [x] Dashboard → `basket-api` → Details → Environment variables contains `ConnectionStrings__cache`.
+- [x] `curl -i <basket-api http endpoint from the dashboard>/health` → `HTTP/1.1 200 OK`, body `Healthy`.
+- [x] Stop the `cache` resource from the dashboard, then repeat the same `curl` → `503 Service Unavailable`, body `Unhealthy`. This proves the Redis check is included. Start `cache` again afterwards.
+- [x] `EshopClaude.Basket.Api.http` → `GET {{Basket_HostAddress}}/basket` → `200 OK` with `{"items":[],"total":0}`. CLI equivalent: `curl -s -i http://localhost:5202/basket`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/`, in `src/EshopClaude.AppHost/AppHost.cs`, and under `_agenticdev/`.
 
 ## References
 - PROJECT.md §4 (AppHost wiring), §5.2 (Basket.Api: stored shape, key `basket:demo`, `GET /basket`), §8 (cross-cutting rules: records, `decimal` money).

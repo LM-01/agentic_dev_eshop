@@ -16,6 +16,7 @@ var ordering = builder.AddDotnetProject("ordering-api", "../EshopClaude.Ordering
 
 var basket = builder.AddDotnetProject("basket-api", "../EshopClaude.Basket.Api/EshopClaude.Basket.Api.csproj")
     .WithHttpHealthCheck("/health")
+    .WithReference(cache).WaitFor(cache)
     .WithReference(catalog).WaitFor(catalog)
     .WithReference(ordering).WaitFor(ordering);
 

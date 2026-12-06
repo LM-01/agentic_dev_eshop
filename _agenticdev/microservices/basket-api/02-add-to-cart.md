@@ -1,6 +1,6 @@
 # basket-api 02 — Add to cart
 
-**Status:** In progress
+**Status:** Done (7c928c9)
 
 ## Goal
 Let a caller add a product to the basket, with the name and price taken from Catalog, so the storefront's **Add to cart** button works. The Catalog client and the endpoint are in one spec because the client cannot be exercised without the endpoint.
@@ -23,12 +23,12 @@ basket-api/01, catalog-api/04
   - `.http` file: add `POST {{Basket_HostAddress}}/basket/items` requests to the existing `EshopClaude.Basket.Api.http`.
 
 ## Scope
-- [ ] Typed `CatalogClient` using `https+http://catalog-api`, with Basket's own product DTO record.
-- [ ] `POST /basket/items` with `{productId, quantity}` fetches the product from Catalog and snapshots its name and price. The request never carries a price.
-- [ ] Merge rule: adding a product already in the basket adds to its quantity (`Basket.Add`).
-- [ ] The endpoint returns `200 OK` with the updated basket and its total.
-- [ ] Catalog 404 returns 404, and quantity < 1 returns 400.
-- [ ] Add the requests to `EshopClaude.Basket.Api.http`, plus integration tests (with a per-test Redis reset) and a unit test for the merge rule.
+- [x] Typed `CatalogClient` using `https+http://catalog-api`, with Basket's own product DTO record.
+- [x] `POST /basket/items` with `{productId, quantity}` fetches the product from Catalog and snapshots its name and price. The request never carries a price.
+- [x] Merge rule: adding a product already in the basket adds to its quantity (`Basket.Add`).
+- [x] The endpoint returns `200 OK` with the updated basket and its total.
+- [x] Catalog 404 returns 404, and quantity < 1 returns 400.
+- [x] Add the requests to `EshopClaude.Basket.Api.http`, plus integration tests (with a per-test Redis reset) and a unit test for the merge rule.
 
 ## Data model
 No new stored data. The stored value stays `Basket { Items: [BasketItem] }` under `basket:demo` (basket-api/01). New request and client records, none of them stored:
@@ -93,17 +93,17 @@ Merge rule on `Basket.Add(BasketItem item)`: if a line with the same `ProductId`
 No AppHost change and no csproj change are expected. If the Tests project cannot resolve `StackExchange.Redis` transitively, stop and amend this spec before adding a package reference.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 6 tests passed: the empty basket, the merge, the ignored price, the unknown product, and quantity 0 and -1.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketTests"` → 2 tests passed (`Basket.Add` merge and append).
-- [ ] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
-- [ ] Dashboard → `basket-api` → Details → Environment variables contains `services__catalog-api__http__0`.
-- [ ] `EshopClaude.Basket.Api.http` → `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` → `200 OK` with one line `productId` 1, `"Classic Cotton T-Shirt"`, `unitPrice` 19.99, `quantity` 2 and `total` 39.98. CLI equivalent: `curl -s -i -X POST http://localhost:5202/basket/items -H "Content-Type: application/json" -d '{"productId":1,"quantity":2}'`.
-- [ ] Same file, `{"productId":1,"quantity":1}` sent again → `200 OK` with the same line at `quantity` 3 (merged, still one line).
-- [ ] Same file, `{"productId":9999,"quantity":1}` → `404 Not Found`. `{"productId":1,"quantity":0}` → `400 Bad Request`. `GET {{Basket_HostAddress}}/basket` afterwards still shows the one merged line.
-- [ ] Dashboard → Traces → the `POST /basket/items` trace for a successful add shows spans in `basket-api` and then `catalog-api` (`GET /products/1`), and a PostgreSQL query span under `catalog-api`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 6 tests passed: the empty basket, the merge, the ignored price, the unknown product, and quantity 0 and -1.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketTests"` → 2 tests passed (`Basket.Add` merge and append).
+- [x] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
+- [x] Dashboard → `basket-api` → Details → Environment variables contains `services__catalog-api__http__0`.
+- [x] `EshopClaude.Basket.Api.http` → `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` → `200 OK` with one line `productId` 1, `"Classic Cotton T-Shirt"`, `unitPrice` 19.99, `quantity` 2 and `total` 39.98. CLI equivalent: `curl -s -i -X POST http://localhost:5202/basket/items -H "Content-Type: application/json" -d '{"productId":1,"quantity":2}'`.
+- [x] Same file, `{"productId":1,"quantity":1}` sent again → `200 OK` with the same line at `quantity` 3 (merged, still one line).
+- [x] Same file, `{"productId":9999,"quantity":1}` → `404 Not Found`. `{"productId":1,"quantity":0}` → `400 Bad Request`. `GET {{Basket_HostAddress}}/basket` afterwards still shows the one merged line.
+- [x] Dashboard → Traces → the `POST /basket/items` trace for a successful add shows spans in `basket-api` and then `catalog-api` (`GET /products/1`), and a PostgreSQL query span under `catalog-api`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
 
 ## References
 - PROJECT.md §2 (Basket → Catalog dependency), §5.2 (Basket.Api: `POST /basket/items`, snapshot at add time, merge, 404 for an unknown product, caller never supplies a price), §8 (cross-cutting rules: records, `decimal` money, Aspire defaults only).

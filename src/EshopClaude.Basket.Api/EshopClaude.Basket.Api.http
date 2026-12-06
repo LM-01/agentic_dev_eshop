@@ -58,4 +58,11 @@ DELETE {{Basket_HostAddress}}/basket/items/2
 
 DELETE {{Basket_HostAddress}}/basket
 
+### Check out (add a line first, e.g. the POST above): expect 200 with {"orderId":"<guid>"}, then GET /basket is empty
+
+POST {{Basket_HostAddress}}/basket/checkout
+Content-Type: application/json
+
+{ "name": "Ada Lovelace", "email": "ada@example.com", "address": "1 Analytical Way, London" }
+
 ###

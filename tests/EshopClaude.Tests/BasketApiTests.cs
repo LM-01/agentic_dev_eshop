@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using StackExchange.Redis;
 
 namespace EshopClaude.Tests;
@@ -236,6 +237,88 @@ public sealed class BasketApiTests(AppHostFixture fixture)
         await AssertBasketIsEmptyAsync(client);
     }
 
+    [Fact]
+    public async Task Checkout_creates_order_and_empties_basket()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+        await AddLineAsync(client, productId: 3, quantity: 1);
+
+        var response = await client.PostAsJsonAsync("/basket/checkout",
+            CheckoutBody("Ada Lovelace", "ada@example.com", "1 Analytical Way, London"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var checkout = await response.Content.ReadFromJsonAsync<CheckoutResponse>();
+
+        Assert.NotNull(checkout);
+        Assert.NotEqual(Guid.Empty, checkout.OrderId);
+
+        using var orderingClient = fixture.App.CreateHttpClient("ordering-api");
+        var order = await orderingClient.GetFromJsonAsync<OrderResponse>($"/orders/{checkout.OrderId}");
+
+        Assert.NotNull(order);
+        Assert.Equal(checkout.OrderId, order.Id);
+        Assert.Equal("Submitted", order.Status);
+        Assert.Equal("Ada Lovelace", order.CustomerName);
+        Assert.Equal("ada@example.com", order.CustomerEmail);
+        Assert.Equal("1 Analytical Way, London", order.ShippingAddress);
+        Assert.Equal(2, order.Lines.Count);
+        Assert.Equal(new OrderLineResponse(1, "Classic Cotton T-Shirt", 19.99m, 2), order.Lines[0]);
+        Assert.Equal(new OrderLineResponse(3, "Ceramic Coffee Mug", 12.50m, 1), order.Lines[1]);
+        Assert.Equal(52.48m, order.Total);
+
+        await AssertBasketIsEmptyAsync(client);
+    }
+
+    [Fact]
+    public async Task Checkout_on_empty_basket_returns_400()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+
+        var response = await client.PostAsJsonAsync("/basket/checkout",
+            CheckoutBody("Ada Lovelace", "ada@example.com", "1 Analytical Way, London"));
+
+        await AssertValidationErrorAsync(response, "basket");
+    }
+
+    [Theory]
+    [InlineData("name")]
+    [InlineData("email")]
+    [InlineData("address")]
+    public async Task Checkout_with_missing_field_returns_400(string field)
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+
+        var response = await client.PostAsJsonAsync("/basket/checkout", CheckoutBody(
+            field == "name" ? "" : "Ada Lovelace",
+            field == "email" ? "" : "ada@example.com",
+            field == "address" ? "" : "1 Analytical Way, London"));
+
+        await AssertValidationErrorAsync(response, field);
+        await AssertOnlyTShirtWithQuantityAsync(client, 2);
+    }
+
+    [Fact]
+    public async Task Checkout_when_ordering_rejects_the_order_returns_500_and_keeps_basket()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+
+        // Basket checks presence only; Ordering rejects a name over 100 characters with a 400, which
+        // surfaces from Basket as a 500, and the basket is not deleted.
+        var response = await client.PostAsJsonAsync("/basket/checkout",
+            CheckoutBody(new string('a', 101), "ada@example.com", "1 Analytical Way, London"));
+
+        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        await AssertOnlyTShirtWithQuantityAsync(client, 2);
+    }
+
     // All tests share one Redis and its single key, so every test starts by deleting the key through its
     // own connection. This stays a raw Redis delete (not a call to DELETE /basket) to keep the reset path
     // independent of the endpoint under test.
@@ -303,7 +386,31 @@ public sealed class BasketApiTests(AppHostFixture fixture)
         Assert.Equal(39.98m, basket.Total);
     }
 
+    private static object CheckoutBody(string name, string email, string address) => new { name, email, address };
+
+    private static async Task AssertValidationErrorAsync(HttpResponseMessage response, string key)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.True(json.RootElement.GetProperty("errors").TryGetProperty(key, out _), $"errors has a {key} key");
+    }
+
     private sealed record BasketResponse(List<BasketItemResponse> Items, decimal Total);
 
     private sealed record BasketItemResponse(int ProductId, string Name, decimal UnitPrice, int Quantity);
+
+    private sealed record CheckoutResponse(Guid OrderId);
+
+    private sealed record OrderResponse(
+        Guid Id,
+        DateTime CreatedAt,
+        string CustomerName,
+        string CustomerEmail,
+        string ShippingAddress,
+        string Status,
+        decimal Total,
+        List<OrderLineResponse> Lines);
+
+    private sealed record OrderLineResponse(int ProductId, string Name, decimal UnitPrice, int Quantity);
 }

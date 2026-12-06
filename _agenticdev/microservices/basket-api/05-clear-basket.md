@@ -1,6 +1,6 @@
 # basket-api 05 — Clear basket
 
-**Status:** In progress
+**Status:** Done (ff68856)
 
 ## Goal
 Let a caller empty the whole basket, so the storefront's basket page can clear it.
@@ -22,10 +22,10 @@ basket-api/04
   - `.http` file: add a `DELETE {{Basket_HostAddress}}/basket` request to the existing `EshopClaude.Basket.Api.http`.
 
 ## Scope
-- [ ] `DELETE /basket` clears the basket (deletes the `basket:demo` key via `BasketStore.DeleteAsync`) and returns `200 OK` with the empty basket `{"items":[],"total":0}`.
-- [ ] Clearing is idempotent: `DELETE /basket` on an already-empty basket also returns `200 OK` with the empty basket.
-- [ ] Add a `DELETE /basket` request to `EshopClaude.Basket.Api.http`.
-- [ ] Add integration tests for clearing a non-empty basket and clearing an already-empty basket, and update the stale comment on `ResetBasketAsync`.
+- [x] `DELETE /basket` clears the basket (deletes the `basket:demo` key via `BasketStore.DeleteAsync`) and returns `200 OK` with the empty basket `{"items":[],"total":0}`.
+- [x] Clearing is idempotent: `DELETE /basket` on an already-empty basket also returns `200 OK` with the empty basket.
+- [x] Add a `DELETE /basket` request to `EshopClaude.Basket.Api.http`.
+- [x] Add integration tests for clearing a non-empty basket and clearing an already-empty basket, and update the stale comment on `ResetBasketAsync`.
 
 ## Data model
 No new stored data, no request record and no response record (the response reuses `BasketDto`). `DELETE /basket` has no body and no route parameter. The stored value stays `Basket { Items: [BasketItem] }` under `basket:demo` (basket-api/01); clearing removes the key, after which `LoadAsync` returns `Basket.Empty`. No change to the `Basket` record: clear has no per-line rule.
@@ -60,16 +60,16 @@ No new stored data, no request record and no response record (the response reuse
 No AppHost change and no csproj change are expected. No new `.cs` file (no request/response body and no new rule), and no `BasketTests.cs` change.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 16 tests passed: the 14 from basket-api/04 plus the clear-non-empty and clear-already-empty cases.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketTests"` → 6 tests passed (unchanged from basket-api/04; clear adds no unit test).
-- [ ] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
-- [ ] On that fresh run, add two lines: `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` then `{"productId":3,"quantity":1}` → `200 OK` each. CLI equivalent: `curl -s -X POST http://localhost:5202/basket/items -H "Content-Type: application/json" -d '{"productId":1,"quantity":2}'`.
-- [ ] `EshopClaude.Basket.Api.http` → `DELETE {{Basket_HostAddress}}/basket` → `200 OK` with `{"items":[],"total":0}`, and `GET {{Basket_HostAddress}}/basket` afterwards returns the empty basket. CLI equivalent: `curl -s -i -X DELETE http://localhost:5202/basket`.
-- [ ] Idempotent: a second `DELETE {{Basket_HostAddress}}/basket` on the now-empty basket → `200 OK` with `{"items":[],"total":0}` (no 404).
-- [ ] Dashboard → Traces → the `DELETE /basket` trace shows a `basket-api` span and no `catalog-api` or `ordering-api` span.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 16 tests passed: the 14 from basket-api/04 plus the clear-non-empty and clear-already-empty cases.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketTests"` → 6 tests passed (unchanged from basket-api/04; clear adds no unit test).
+- [x] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
+- [x] On that fresh run, add two lines: `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` then `{"productId":3,"quantity":1}` → `200 OK` each. CLI equivalent: `curl -s -X POST http://localhost:5202/basket/items -H "Content-Type: application/json" -d '{"productId":1,"quantity":2}'`.
+- [x] `EshopClaude.Basket.Api.http` → `DELETE {{Basket_HostAddress}}/basket` → `200 OK` with `{"items":[],"total":0}`, and `GET {{Basket_HostAddress}}/basket` afterwards returns the empty basket. CLI equivalent: `curl -s -i -X DELETE http://localhost:5202/basket`.
+- [x] Idempotent: a second `DELETE {{Basket_HostAddress}}/basket` on the now-empty basket → `200 OK` with `{"items":[],"total":0}` (no 404).
+- [x] Dashboard → Traces → the `DELETE /basket` trace shows a `basket-api` span and no `catalog-api` or `ordering-api` span.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
 
 ## References
 - PROJECT.md §5.2 (Basket.Api: `DELETE /basket` clears the basket), §8 (cross-cutting rules: records, `decimal` money, Aspire defaults only).

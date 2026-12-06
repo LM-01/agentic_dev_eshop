@@ -18,10 +18,9 @@ The caller gives you three things: a service (`catalog-api`, `basket-api`, `orde
 
 ## Step 1: Gather
 
-- Read `_agenticdev/PROJECT.md` (the architecture rules; Standard two below).
 - Find the spec with Glob: `_agenticdev/microservices/<service>/<NN>-*.md`. If it is missing or matches more than one file, say so and stop.
 - Read the spec in full.
-- Run `git diff main...<branch>` (and `git diff main...<branch> --stat` first to see the file list). The diff is what you review. Use Read, Grep and Glob to look at the surrounding code when the diff alone is not enough.
+- Run `git diff main...<branch> --stat` to see every changed file, then `git diff main...<branch> -- . ':(exclude)_agenticdev'` for the code diff. The code diff is what you review; it leaves out `_agenticdev/` because the spec, which you have already read, was added on the branch and would otherwise appear in full a second time. If the stat shows a file under `_agenticdev/` other than this spec and `microservices/README.md`, diff that file on its own. Use Read, Grep and Glob to look at the surrounding code when the diff alone is not enough.
 - Run `git log main..<branch> --oneline` to see the commits.
 
 ## Standard one: the spec
@@ -37,7 +36,7 @@ Source: `_agenticdev/microservices/<service>/<NN>-*.md`.
 
 ## Standard two: the architecture rules
 
-Source: `_agenticdev/PROJECT.md`. Check these four rules against the diff, wherever they apply to the code in it:
+Source: `_agenticdev/PROJECT.md`, whose rules that matter for review are restated here, so you do not need to read it. Read only the relevant PROJECT.md section (Grep its headings) if a rule below is unclear for the code in front of you. Check these four rules against the diff, wherever they apply to the code in it:
 
 1. Catalog is the sole source of product data. No other service holds or serves product data of its own beyond what PROJECT.md allows.
 2. Ordering is a passive store and never calls another service. No `HttpClient`, typed client or service-discovery URL in `Ordering.Api` that targets another service.

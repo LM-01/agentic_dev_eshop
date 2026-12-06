@@ -4,10 +4,12 @@ description: Run one spec end to end by sequencing /new-spec, /start-spec and /f
 argument-hint: <service> <NN>
 disable-model-invocation: true
 allowed-tools:
+  - Agent
   - Read
   - Write
   - Edit
   - Glob
+  - Grep
   - Bash(git status:*)
   - Bash(git branch:*)
   - Bash(git log:*)
@@ -28,9 +30,11 @@ Run spec `$ARGUMENTS` (`<service> <NN>`) end to end.
 ## How a phase runs
 The three skills are manual-only, so you cannot invoke them by name. For each phase, Read `.claude/skills/<name>/SKILL.md`, run its injected state commands (the `!` lines) yourself, then follow its Rules and Steps exactly as written, with `<service> <NN>` as its arguments. Do not paraphrase, skip, or add steps; the skill file is the only source of truth.
 
+All phases run in this one session, so a file already read or written here is in context: when a skill step says to read a file you already hold (the spec, the README, PROJECT.md, PLAN.md), use what you have and do not read it again, unless it changed on disk since (a commit, a branch switch, an edit). This includes the spec, which you wrote in phase 1.
+
 ## Phases
 1. **/new-spec.** Follow `new-spec`.
-2. **Gate one.** Read the finished spec and show it to me in full. Ask me to confirm it is buildable. On no, stop; the spec stays as written.
+2. **Gate one.** Do not print the spec. Show me: its path, the Goal, the Decisions from Context, the Scope items, the number of Definition of Done checks and which ones I will have to run by hand, and the "to decide" list. Ask me to confirm it is buildable; I open the file if I want the full text. On no, stop; the spec stays as written.
 3. **/start-spec.** Follow `start-spec`, up to its plan.
 4. **Gate two.** The plan is the gate: present it for my approval. On no, stop; the branch and spec commit stay.
 5. **/finish-spec.** Follow `finish-spec`, including its own confirmation before the merge and push.

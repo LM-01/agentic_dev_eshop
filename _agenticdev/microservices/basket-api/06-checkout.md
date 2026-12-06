@@ -1,6 +1,6 @@
 # basket-api 06 — Checkout
 
-**Status:** In progress
+**Status:** Done (fc1dfcf)
 
 ## Goal
 Turn the basket into an order in Ordering.Api and then empty the basket, so the storefront can place orders. The Ordering client and the checkout endpoint are in one spec because the client cannot be exercised without the endpoint.
@@ -22,12 +22,12 @@ basket-api/05, ordering-api/02, ordering-api/03
   - Success: only after `CreateOrderAsync` returns, call `store.DeleteAsync(ct)`, then `Results.Ok(new CheckoutResponse(orderId))`, which gives 200 `{"orderId":"<guid>"}`.
 
 ## Scope
-- [ ] Typed `OrderingClient` using `https+http://ordering-api`, with Basket's own create-order DTO records.
-- [ ] `POST /basket/checkout` with `{name, email, address}`. A missing field returns 400, and an empty basket returns 400.
-- [ ] Trust the snapshot: no call to Catalog.
-- [ ] POST the order to Ordering and read back `orderId`. Only then delete the basket, and return `{orderId}`.
-- [ ] If Ordering fails, the error propagates as 500 and the basket stays.
-- [ ] Add the request to `EshopClaude.Basket.Api.http`, plus integration tests.
+- [x] Typed `OrderingClient` using `https+http://ordering-api`, with Basket's own create-order DTO records.
+- [x] `POST /basket/checkout` with `{name, email, address}`. A missing field returns 400, and an empty basket returns 400.
+- [x] Trust the snapshot: no call to Catalog.
+- [x] POST the order to Ordering and read back `orderId`. Only then delete the basket, and return `{orderId}`.
+- [x] If Ordering fails, the error propagates as 500 and the basket stays.
+- [x] Add the request to `EshopClaude.Basket.Api.http`, plus integration tests.
 
 ## Data model
 No new stored data. The new records:
@@ -71,16 +71,16 @@ No new stored data. The new records:
 | `_agenticdev/microservices/README.md` | Status only |
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --no-build --filter "FullyQualifiedName~BasketApiTests"` → 22 tests passed: the 16 from basket-api/05 plus the 6 checkout cases.
-- [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] On that run, `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` → 200. Then the `.http` checkout request → `200 OK` with `{"orderId":"<guid>"}`, and `GET {{Basket_HostAddress}}/basket` returns `{"items":[],"total":0}`.
-- [ ] `GET http://localhost:5203/orders/<orderId>` → 200, `Submitted`, one line of product 1 × 2, total `39.98`.
-- [ ] (Manual) Dashboard → Traces → the `POST /basket/checkout` trace shows a Redis read, a `POST` to ordering-api with its postgres spans, then a Redis delete, and no `catalog-api` span. If the Redis spans don't appear, note it.
-- [ ] (Manual) pgAdmin Query Tool on `orderingdb`: `SELECT "CustomerName", "Status" FROM "Orders";` → includes `Ada Lovelace`, `Submitted`.
-- [ ] (Manual) Add a line, stop `ordering-api` in the dashboard, then send the checkout request → `500` after the resilience retries give up, which may take a while. `GET /basket` still has the line. Restart `ordering-api` afterwards.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --no-build --filter "FullyQualifiedName~BasketApiTests"` → 22 tests passed: the 16 from basket-api/05 plus the 6 checkout cases.
+- [x] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
+- [x] On that run, `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` → 200. Then the `.http` checkout request → `200 OK` with `{"orderId":"<guid>"}`, and `GET {{Basket_HostAddress}}/basket` returns `{"items":[],"total":0}`.
+- [x] `GET http://localhost:5203/orders/<orderId>` → 200, `Submitted`, one line of product 1 × 2, total `39.98`.
+- [x] (Manual) Dashboard → Traces → the `POST /basket/checkout` trace shows a Redis read, a `POST` to ordering-api with its postgres spans, then a Redis delete, and no `catalog-api` span. If the Redis spans don't appear, note it.
+- [x] (Manual) pgAdmin Query Tool on `orderingdb`: `SELECT "CustomerName", "Status" FROM "Orders";` → includes `Ada Lovelace`, `Submitted`.
+- [x] (Manual) Add a line, stop `ordering-api` in the dashboard, then send the checkout request → `500` after the resilience retries give up, which may take a while. `GET /basket` still has the line. Restart `ordering-api` afterwards.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
 
 ## References
 - PROJECT.md §5.2 (Basket.Api: `POST /basket/checkout`), §6 (checkout flow and failure rule), §5.3 (the Ordering endpoints called), §8 (records, `decimal`, Aspire defaults only).

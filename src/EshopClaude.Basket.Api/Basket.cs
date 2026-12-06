@@ -43,4 +43,21 @@ public record Basket(List<BasketItem> Items)
 
         return new Basket(items);
     }
+
+    // Remove rule: drops the line for this product, keeping the other lines in order with their snapshots.
+    // Returns null when the basket has no such line; removing the only line returns an empty basket, not null.
+    // Returns a new basket, never mutates this one.
+    public Basket? Remove(int productId)
+    {
+        var index = Items.FindIndex(i => i.ProductId == productId);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        var items = new List<BasketItem>(Items);
+        items.RemoveAt(index);
+
+        return new Basket(items);
+    }
 }

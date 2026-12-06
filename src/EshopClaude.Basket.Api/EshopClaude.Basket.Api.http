@@ -46,4 +46,12 @@ Content-Type: application/json
 
 { "quantity": 0 }
 
+### Remove product 3 (add products 1 and 3 first): expect 200 with only product 1 (quantity 2) and total 39.98
+
+DELETE {{Basket_HostAddress}}/basket/items/3
+
+### Remove a product that is not in the basket: expect 404 Not Found
+
+DELETE {{Basket_HostAddress}}/basket/items/2
+
 ###

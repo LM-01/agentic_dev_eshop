@@ -64,6 +64,22 @@ app.MapPut("/basket/items/{productId:int}", async (int productId, UpdateQuantity
     return Results.Ok(BasketDto.From(updated));
 });
 
+// Removes an existing line. No Catalog call and no request body: the id comes from the route, and the
+// other lines keep their snapshot. A missing line is a 404; removing the last line saves an empty basket.
+app.MapDelete("/basket/items/{productId:int}", async (int productId, BasketStore store, CancellationToken ct) =>
+{
+    var basket = await store.LoadAsync(ct);
+    var updated = basket.Remove(productId);
+    if (updated is null)
+    {
+        return Results.NotFound();
+    }
+
+    await store.SaveAsync(updated, ct);
+
+    return Results.Ok(BasketDto.From(updated));
+});
+
 app.MapDefaultEndpoints();
 
 app.Run();

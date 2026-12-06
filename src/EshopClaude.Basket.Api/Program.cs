@@ -7,6 +7,7 @@ builder.AddServiceDefaults();
 builder.AddRedisClient("cache");
 builder.Services.AddSingleton<BasketStore>();
 builder.Services.AddHttpClient<CatalogClient>(c => c.BaseAddress = new Uri("https+http://catalog-api"));
+builder.Services.AddHttpClient<OrderingClient>(c => c.BaseAddress = new Uri("https+http://ordering-api"));
 
 var app = builder.Build();
 
@@ -87,6 +88,50 @@ app.MapDelete("/basket", async (BasketStore store, CancellationToken ct) =>
     await store.DeleteAsync(ct);
 
     return Results.Ok(BasketDto.From(Basket.Empty));
+});
+
+// Turns the basket into an order in Ordering. Trusts the snapshot: no Catalog call. The basket is deleted
+// only after Ordering has created the order; if Ordering fails, the exception gives a 500 and the basket stays.
+app.MapPost("/basket/checkout", async (CheckoutRequest request, OrderingClient ordering, BasketStore store, CancellationToken ct) =>
+{
+    var errors = new Dictionary<string, string[]>();
+    if (string.IsNullOrWhiteSpace(request.Name))
+    {
+        errors["name"] = ["Name is required."];
+    }
+    if (string.IsNullOrWhiteSpace(request.Email))
+    {
+        errors["email"] = ["Email is required."];
+    }
+    if (string.IsNullOrWhiteSpace(request.Address))
+    {
+        errors["address"] = ["Address is required."];
+    }
+    if (errors.Count > 0)
+    {
+        return Results.ValidationProblem(errors);
+    }
+
+    var basket = await store.LoadAsync(ct);
+    if (basket.Items.Count == 0)
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["basket"] = ["The basket is empty."]
+        });
+    }
+
+    var order = new OrderRequest(
+        request.Name!,
+        request.Email!,
+        request.Address!,
+        basket.Items.Select(i => new OrderLineRequest(i.ProductId, i.Name, i.UnitPrice, i.Quantity)).ToList());
+
+    var orderId = await ordering.CreateOrderAsync(order, ct);
+
+    await store.DeleteAsync(ct);
+
+    return Results.Ok(new CheckoutResponse(orderId));
 });
 
 app.MapDefaultEndpoints();

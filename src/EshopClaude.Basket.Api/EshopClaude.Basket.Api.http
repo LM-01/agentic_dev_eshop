@@ -4,4 +4,25 @@
 
 GET {{Basket_HostAddress}}/basket
 
+### Add product 1 x 2: expect 200 with one line (Classic Cotton T-Shirt, 19.99, quantity 2) and total 39.98
+
+POST {{Basket_HostAddress}}/basket/items
+Content-Type: application/json
+
+{ "productId": 1, "quantity": 2 }
+
+### Add an unknown product: expect 404 Not Found
+
+POST {{Basket_HostAddress}}/basket/items
+Content-Type: application/json
+
+{ "productId": 9999, "quantity": 1 }
+
+### Add with quantity 0: expect 400 Bad Request
+
+POST {{Basket_HostAddress}}/basket/items
+Content-Type: application/json
+
+{ "productId": 1, "quantity": 0 }
+
 ###

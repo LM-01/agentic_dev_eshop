@@ -38,5 +38,5 @@ Start spec `$ARGUMENTS` (`<service> <NN>`), following `_agenticdev/WOW.md` cycle
 4. **Create the branch** from main: `git checkout -b <branch>`. Uncommitted spec changes come along.
 5. **Mark In progress.** On the new branch, Edit the spec's `**Status:**` to `In progress` and this spec's row in `_agenticdev/microservices/README.md` to `In progress`. These are the only edits you make.
 6. **Commit the spec** as the branch's first commit: `git add` the spec file and the README (explicit paths), then `git commit` with subject `Spec <service>/<NN> <title>: spec commit before implementation` and a body naming the spec file. Nothing else goes in this commit.
-7. **Plan.** Enter plan mode. Read the spec and plan only its Tasks, bounded by its Explicit non-goals and Files touched. If the plan would touch another service, stop and say the spec needs splitting or fixing (WOW.md step 4).
+7. **Plan.** Enter plan mode. Use the spec as read in step 2 (only the Status line changed since; do not read it again) and plan only its Tasks, bounded by its Explicit non-goals and Files touched. If the plan would touch another service, stop and say the spec needs splitting or fixing (WOW.md step 4).
 8. **Stop at the plan.** Present it for my approval and end your turn. Implement nothing; that is WOW.md step 5, which I start separately. Print the branch name and commit hash.

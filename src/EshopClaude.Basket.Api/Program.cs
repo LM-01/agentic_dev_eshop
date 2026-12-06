@@ -40,6 +40,30 @@ app.MapPost("/basket/items", async (AddItemRequest request, CatalogClient catalo
     return Results.Ok(BasketDto.From(updated));
 });
 
+// Sets (replaces) the quantity of an existing line. No Catalog call: the name and price snapshot stays.
+// Quantity is validated first, so quantity 0 on a missing line is a 400, not a 404.
+app.MapPut("/basket/items/{productId:int}", async (int productId, UpdateQuantityRequest request, BasketStore store, CancellationToken ct) =>
+{
+    if (request.Quantity < 1)
+    {
+        return Results.ValidationProblem(new Dictionary<string, string[]>
+        {
+            ["quantity"] = ["Quantity must be at least 1."]
+        });
+    }
+
+    var basket = await store.LoadAsync(ct);
+    var updated = basket.SetQuantity(productId, request.Quantity);
+    if (updated is null)
+    {
+        return Results.NotFound();
+    }
+
+    await store.SaveAsync(updated, ct);
+
+    return Results.Ok(BasketDto.From(updated));
+});
+
 app.MapDefaultEndpoints();
 
 app.Run();

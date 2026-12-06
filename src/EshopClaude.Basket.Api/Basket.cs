@@ -26,4 +26,21 @@ public record Basket(List<BasketItem> Items)
 
         return new Basket(items);
     }
+
+    // Set rule: replaces (does not add to) the quantity of the line for this product; its name, price and
+    // position are kept. Returns null when the basket has no such line. The quantity is not validated here;
+    // the endpoint does that. Returns a new basket, never mutates this one.
+    public Basket? SetQuantity(int productId, int quantity)
+    {
+        var index = Items.FindIndex(i => i.ProductId == productId);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        var items = new List<BasketItem>(Items);
+        items[index] = items[index] with { Quantity = quantity };
+
+        return new Basket(items);
+    }
 }

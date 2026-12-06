@@ -146,6 +146,57 @@ public sealed class BasketApiTests(AppHostFixture fixture)
         await AssertBasketIsEmptyAsync(client);
     }
 
+    [Fact]
+    public async Task Remove_item_removes_the_line_and_recomputes_total()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+        await AddLineAsync(client, productId: 3, quantity: 1);
+
+        var response = await client.DeleteAsync("/basket/items/3");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var updated = await response.Content.ReadFromJsonAsync<BasketResponse>();
+        var stored = await client.GetFromJsonAsync<BasketResponse>("/basket");
+
+        AssertMergedTShirtLine(updated);
+        AssertMergedTShirtLine(stored);
+    }
+
+    [Fact]
+    public async Task Remove_item_for_product_not_in_basket_returns_404()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+
+        var response = await client.DeleteAsync("/basket/items/3");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        await AssertOnlyTShirtWithQuantityAsync(client, 2);
+    }
+
+    [Fact]
+    public async Task Remove_last_item_leaves_empty_basket()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+
+        var response = await client.DeleteAsync("/basket/items/1");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var updated = await response.Content.ReadFromJsonAsync<BasketResponse>();
+
+        Assert.NotNull(updated);
+        Assert.Empty(updated.Items);
+        Assert.Equal(0m, updated.Total);
+        await AssertBasketIsEmptyAsync(client);
+    }
+
     // All tests share one Redis and its single key, and there is no DELETE /basket yet (basket-api/05),
     // so every test starts by deleting the key through its own connection.
     private async Task ResetBasketAsync()

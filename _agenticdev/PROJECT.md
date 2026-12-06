@@ -154,3 +154,72 @@ Because the basket is a single shared key, the test is the only user and must st
 - The §9 e2e test passes.
 - No code calls the weather sample anywhere.
 
+
+## 12. Integration and smoke test reference
+Expected behaviour of the running app (`aspire run`), at API level. The storefront has no pages beyond the starter `Home.razor` yet, so nothing here covers it. `A`, `B` are two seeded products (`GET /products`); `P(x)` is the price Catalog returns for `x`.
+
+### 12.1 Buyer journey (happy path, all services together)
+Mirrors the §9 e2e test. Rows run in order.
+
+| ID | Step | Request | Expected |
+|---|---|---|---|
+| J1 | Clean start (basket is a shared key) | `DELETE /basket` (Basket) | 200, empty basket |
+| J2 | Browse | `GET /products` (Catalog) | 200, 8 seeded products |
+| J3 | Add A ×2 | `POST /basket/items` | 200; line has Catalog's name and price (snapshot) |
+| J4 | Add B ×1 | `POST /basket/items` | 200; two lines |
+| J5 | Review cart | `GET /basket` | A ×2, B ×1, total = 2·P(A) + P(B) |
+| J6 | Change quantity | `PUT /basket/items/{A}` `{quantity: 3}` | 200; A ×3 |
+| J7 | Remove a line | `DELETE /basket/items/{B}` | 200; only A ×3, total = 3·P(A) |
+| J8 | Checkout | `POST /basket/checkout` `{name, email, address}` | 200 `{orderId}` |
+| J9 | Read the order | `GET /orders/{orderId}` (Ordering) | A ×3 only, total = 3·P(A), status `Submitted` |
+| J10 | Advance status | `PATCH /orders/{orderId}/status` `{status: "Processing"}` | 200, status `Processing` |
+| J11 | Cart is empty | `GET /basket` | empty basket |
+
+Negative checks, after J11 (each leaves state unchanged unless stated):
+
+| ID | Request | Expected |
+|---|---|---|
+| N1 | `POST /basket/items` unknown product id | 404 |
+| N2 | `POST /basket/items` quantity 0 | 400 |
+| N3 | `DELETE /basket/items/{id}` for a line not in the cart | 404 |
+| N4 | `POST /basket/checkout` on the empty cart | 400, no order created |
+| N5 | add A ×1, then `POST /basket/checkout` with an empty field (name, email or address) | 400, cart unchanged, no order created. Clear the cart afterwards. |
+
+### 12.2 Failure-handling table
+Nothing beyond Aspire resilience (§8), so most expected results are plain 500s.
+- **Expected** follows from §5, §6 and §8.
+- **Observe** is what §5, §6 and §8 leave open.
+- A killed service may still have its port held by the Aspire proxy, so a direct call to it gives "no 2xx", not necessarily a connection error. In Development a 500 body is the exception page, not ProblemDetails. Basket calling a dead dependency gives a 500.
+- **Check** applies while the component is still down unless stated, because restarting the AppHost wipes Redis and Postgres (no volumes).
+- Each row assumes a cart with A and B in it (J3, J4) and an order count from `GET /orders` taken before the failure.
+- Rows are ordered by restore cost: `docker stop` rows first (a restart keeps the data), then one block per killed process, so each AppHost restart happens once.
+
+| ID | Component down (how) | Request | Expected | Observe | Check |
+|---|---|---|---|---|---|
+| **Redis down** (`docker stop` the `cache` container) | | | | | |
+| F1 | Redis | `GET /basket` | 500 | elapsed time | none left behind |
+| F2 | Redis | `POST /basket/items` | 500 | elapsed time | no order |
+| F3 | Redis | `POST /basket/checkout` | 500; Ordering is never called, so the order count is unchanged | elapsed time | `GET /orders` count |
+| F4 | Redis, then `docker start` | `GET /basket` after restore | 200 without restarting Basket | whether the cart survived the restart | Basket `/health` |
+| **Postgres down** (`docker stop` the `postgres` container) | | | | | |
+| F5 | Postgres | `GET /products` (Catalog) | no 2xx | elapsed time | none left behind |
+| F6 | Postgres | `POST /basket/items` | 500 (Catalog cannot answer); cart unchanged | elapsed time | `GET /basket` |
+| F7 | Postgres | `POST /basket/checkout` | 500; cart stays (§6 failure line) | elapsed time | `GET /basket` still has the lines |
+| F8 | Postgres | `GET /basket`, `PUT /basket/items/{A}`, `DELETE /basket/items/{B}` | 200 each: Redis-only paths do not need Postgres | none | none |
+| F9 | Postgres, then `docker start` | F7 request again, then `GET /orders` | checkout 200 and the order exists; services recover without a restart | whether recovery needed a restart | `GET /orders` count +1 |
+| **Catalog down** (kill the `EshopClaude.Catalog.Api` process) | | | | | |
+| F10 | Catalog | `GET /products` | no 2xx | elapsed time | none left behind |
+| F11 | Catalog | `POST /basket/items` | 500; cart unchanged | elapsed time | `GET /basket` while Catalog is down |
+| F12 | Catalog | `PUT`, `DELETE /basket/items/{id}`, `GET /basket` | 200 each: no Catalog call on these | none | none |
+| F13 | Catalog | `POST /basket/checkout` | 200 `{orderId}`: checkout trusts the snapshot (§6.3); cart is emptied | none | `GET /orders/{id}` has the lines; `GET /basket` empty |
+| **Ordering down** (kill the `EshopClaude.Ordering.Api` process) | | | | | |
+| F14 | Ordering | `POST /basket/checkout` | 500; cart stays, nothing compensated (§6 failure line) | elapsed time | `GET /basket` while Ordering is down; the order count cannot be read after the AppHost restart, so report it as "not checkable" |
+| F15 | Ordering | `GET /orders/{id}` (direct) | no 2xx | elapsed time | none left behind |
+| F16 | Ordering | `POST`, `PUT`, `DELETE` on `/basket/items`, `GET /basket` | 200 each: no Ordering call on these | none | none |
+| **Basket down** (kill the `EshopClaude.Basket.Api` process) | | | | | |
+| F17 | Basket | `GET /basket` (direct) | no 2xx | elapsed time | none left behind |
+| F18 | Basket | `GET /products` (Catalog), `GET /orders/{id}` (Ordering) | 200 each: neither depends on Basket | none | none |
+| **Concurrency** (everything healthy) | | | | | |
+| F19 | none | two `POST /basket/checkout` sent at the same moment (`curl … & curl … & wait`) | one 200 and one 400, **or** two 200s with a duplicate order. Both are the designed behaviour: there is no idempotency guard (§1 leaves out per-visitor state; none is specified). Any 500, or more than two orders, is FAIL. | which of the two happened, status codes and the order count delta (1 or 2) | `GET /orders` count |
+
+Known limitation: F19's second outcome (two orders from one double click) is an open gap with no spec yet.

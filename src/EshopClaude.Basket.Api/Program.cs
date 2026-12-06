@@ -80,6 +80,15 @@ app.MapDelete("/basket/items/{productId:int}", async (int productId, BasketStore
     return Results.Ok(BasketDto.From(updated));
 });
 
+// Clears the whole basket (deletes the basket:demo key). Idempotent: a missing key is a no-op, so this
+// always returns 200 with an empty basket. No request body, no route parameter, no Catalog or Ordering call.
+app.MapDelete("/basket", async (BasketStore store, CancellationToken ct) =>
+{
+    await store.DeleteAsync(ct);
+
+    return Results.Ok(BasketDto.From(Basket.Empty));
+});
+
 app.MapDefaultEndpoints();
 
 app.Run();

@@ -17,7 +17,7 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | ordering-api | [07 — Null order line validation](ordering-api/07-null-order-line-validation.md) | `feature/ordering-api-07-null-order-line-validation` | Not started |
 | basket-api | [01 — Basket store](basket-api/01-basket-store.md) | `feature/basket-api-01-basket-store` | Done (afb2cf1) |
 | basket-api | [02 — Add to cart](basket-api/02-add-to-cart.md) | `feature/basket-api-02-add-to-cart` | Done (7c928c9) |
-| basket-api | [03 — Update quantity](basket-api/03-update-quantity.md) | `feature/basket-api-03-update-quantity` | In progress |
+| basket-api | [03 — Update quantity](basket-api/03-update-quantity.md) | `feature/basket-api-03-update-quantity` | Done (10fdb2d) |
 | basket-api | [04 — Remove item](basket-api/04-remove-item.md) | `feature/basket-api-04-remove-item` | Not started |
 | basket-api | [05 — Clear basket](basket-api/05-clear-basket.md) | `feature/basket-api-05-clear-basket` | Not started |
 | basket-api | [06 — Checkout](basket-api/06-checkout.md) | `feature/basket-api-06-checkout` | Not started |

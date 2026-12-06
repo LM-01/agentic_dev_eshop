@@ -1,6 +1,6 @@
 # basket-api 03 — Update quantity
 
-**Status:** In progress
+**Status:** Done (10fdb2d)
 
 ## Goal
 Let a caller set a line's quantity, so the storefront's basket page can change quantities.
@@ -23,10 +23,10 @@ basket-api/02
   - `.http` file: add `PUT {{Basket_HostAddress}}/basket/items/1` requests to the existing `EshopClaude.Basket.Api.http`.
 
 ## Scope
-- [ ] `PUT /basket/items/{productId}` with `{quantity}` sets that line's quantity and returns `200 OK` with the updated basket and its total.
-- [ ] A pure `Basket.SetQuantity` rule: it replaces the quantity on the matching line only and returns `null` for a missing line.
-- [ ] Quantity < 1 returns 400, and a missing line returns 404.
-- [ ] Add the requests to `EshopClaude.Basket.Api.http`, plus integration tests and a unit test for the set-quantity rule.
+- [x] `PUT /basket/items/{productId}` with `{quantity}` sets that line's quantity and returns `200 OK` with the updated basket and its total.
+- [x] A pure `Basket.SetQuantity` rule: it replaces the quantity on the matching line only and returns `null` for a missing line.
+- [x] Quantity < 1 returns 400, and a missing line returns 404.
+- [x] Add the requests to `EshopClaude.Basket.Api.http`, plus integration tests and a unit test for the set-quantity rule.
 
 ## Data model
 No new stored data. The stored value stays `Basket { Items: [BasketItem] }` under `basket:demo` (basket-api/01). One new request record, not stored:
@@ -76,16 +76,16 @@ Set-quantity rule on `Basket.SetQuantity(int productId, int quantity)`: if a lin
 No AppHost change and no csproj change are expected.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 11 tests passed: the 6 from basket-api/02 plus the update, not-in-basket, quantity 0 and -1, and invalid-quantity-on-missing-line cases.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketTests"` → 4 tests passed (`Basket.Add` merge and append, `Basket.SetQuantity` replace and missing line).
-- [ ] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
-- [ ] On that fresh run, add two lines: `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` and then `{"productId":3,"quantity":1}` → `200 OK` each. CLI equivalent: `curl -s -X POST http://localhost:5202/basket/items -H "Content-Type: application/json" -d '{"productId":1,"quantity":2}'`.
-- [ ] `EshopClaude.Basket.Api.http` → `PUT {{Basket_HostAddress}}/basket/items/1` with `{"quantity":5}` → `200 OK` with product 1 at `quantity` 5 and `unitPrice` 19.99, product 3 unchanged at `quantity` 1 and `unitPrice` 12.50, and `total` 112.45. CLI equivalent: `curl -s -i -X PUT http://localhost:5202/basket/items/1 -H "Content-Type: application/json" -d '{"quantity":5}'`.
-- [ ] Same file, `PUT .../basket/items/2` with `{"quantity":2}` → `404 Not Found` (product 2 is not in the basket). `PUT .../basket/items/1` with `{"quantity":0}` → `400 Bad Request`. `GET {{Basket_HostAddress}}/basket` afterwards still shows product 1 at quantity 5 and product 3 at quantity 1, with `total` 112.45.
-- [ ] Dashboard → Traces → the `PUT /basket/items/1` trace for the successful update shows a `basket-api` span and no `catalog-api` span, because the snapshot is not refreshed.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 11 tests passed: the 6 from basket-api/02 plus the update, not-in-basket, quantity 0 and -1, and invalid-quantity-on-missing-line cases.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketTests"` → 4 tests passed (`Basket.Add` merge and append, `Basket.SetQuantity` replace and missing line).
+- [x] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
+- [x] On that fresh run, add two lines: `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` and then `{"productId":3,"quantity":1}` → `200 OK` each. CLI equivalent: `curl -s -X POST http://localhost:5202/basket/items -H "Content-Type: application/json" -d '{"productId":1,"quantity":2}'`.
+- [x] `EshopClaude.Basket.Api.http` → `PUT {{Basket_HostAddress}}/basket/items/1` with `{"quantity":5}` → `200 OK` with product 1 at `quantity` 5 and `unitPrice` 19.99, product 3 unchanged at `quantity` 1 and `unitPrice` 12.50, and `total` 112.45. CLI equivalent: `curl -s -i -X PUT http://localhost:5202/basket/items/1 -H "Content-Type: application/json" -d '{"quantity":5}'`.
+- [x] Same file, `PUT .../basket/items/2` with `{"quantity":2}` → `404 Not Found` (product 2 is not in the basket). `PUT .../basket/items/1` with `{"quantity":0}` → `400 Bad Request`. `GET {{Basket_HostAddress}}/basket` afterwards still shows product 1 at quantity 5 and product 3 at quantity 1, with `total` 112.45.
+- [x] Dashboard → Traces → the `PUT /basket/items/1` trace for the successful update shows a `basket-api` span and no `catalog-api` span, because the snapshot is not refreshed.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
 
 ## References
 - PROJECT.md §5.2 (Basket.Api: `PUT /basket/items/{productId}` sets quantity, ≥ 1; the snapshot stays), §8 (cross-cutting rules: records, `decimal` money, Aspire defaults only).

@@ -21,3 +21,13 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | basket-api | [04 — Remove item](basket-api/04-remove-item.md) | `feature/basket-api-04-remove-item` | Done (8fddab8) |
 | basket-api | [05 — Clear basket](basket-api/05-clear-basket.md) | `feature/basket-api-05-clear-basket` | Done (ff68856) |
 | basket-api | [06 — Checkout](basket-api/06-checkout.md) | `feature/basket-api-06-checkout` | Done (fc1dfcf) |
+| web | [01 — Products page](web/01-products-page.md) | `feature/web-01-products-page` | Not started |
+| web | [02 — Add to cart](web/02-add-to-cart.md) | `feature/web-02-add-to-cart` | Not started |
+| web | [03 — Basket page](web/03-basket-page.md) | `feature/web-03-basket-page` | Not started |
+| web | [04 — Nav basket count](web/04-nav-basket-count.md) | `feature/web-04-nav-basket-count` | Not started |
+| web | [05 — Change quantity](web/05-change-quantity.md) | `feature/web-05-change-quantity` | Not started |
+| web | [06 — Remove line](web/06-remove-line.md) | `feature/web-06-remove-line` | Not started |
+| web | [07 — Clear basket](web/07-clear-basket.md) | `feature/web-07-clear-basket` | Not started |
+| web | [08 — Order page](web/08-order-page.md) | `feature/web-08-order-page` | Not started |
+| web | [09 — Advance status](web/09-advance-status.md) | `feature/web-09-advance-status` | Not started |
+| web | [10 — Checkout page](web/10-checkout-page.md) | `feature/web-10-checkout-page` | Not started |

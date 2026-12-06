@@ -1,6 +1,6 @@
 # basket-api 04 — Remove item
 
-**Status:** In progress
+**Status:** Done (8fddab8)
 
 ## Goal
 Let a caller remove one line from the basket, so the storefront's basket page can remove items.
@@ -24,10 +24,10 @@ basket-api/03
   - `.http` file: add `DELETE {{Basket_HostAddress}}/basket/items/{id}` requests to the existing `EshopClaude.Basket.Api.http`.
 
 ## Scope
-- [ ] `DELETE /basket/items/{productId}` removes that line and returns `200 OK` with the updated basket and its total.
-- [ ] A pure `Basket.Remove` rule: it removes the matching line only (the other lines kept in order) and returns `null` for a missing line.
-- [ ] A product not in the basket returns 404; removing the last line leaves an empty basket (`total` 0).
-- [ ] Add the requests to `EshopClaude.Basket.Api.http`, plus integration tests and a unit test for the remove rule.
+- [x] `DELETE /basket/items/{productId}` removes that line and returns `200 OK` with the updated basket and its total.
+- [x] A pure `Basket.Remove` rule: it removes the matching line only (the other lines kept in order) and returns `null` for a missing line.
+- [x] A product not in the basket returns 404; removing the last line leaves an empty basket (`total` 0).
+- [x] Add the requests to `EshopClaude.Basket.Api.http`, plus integration tests and a unit test for the remove rule.
 
 ## Data model
 No new stored data and no request record (`DELETE` has no body). The stored value stays `Basket { Items: [BasketItem] }` under `basket:demo` (basket-api/01). `productId` comes from the route as an `int`; a line must already exist for it, otherwise 404.
@@ -67,16 +67,16 @@ Remove rule on `Basket.Remove(int productId)`: if a line with that `ProductId` e
 No AppHost change and no csproj change are expected. No new `.cs` file, because `DELETE` has no request body.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 14 tests passed: the 11 from basket-api/03 plus the remove, not-in-basket and remove-last-line cases.
-- [ ] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketTests"` → 6 tests passed (the 4 from basket-api/03 plus `Basket.Remove` keeps-others and missing-line).
-- [ ] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
-- [ ] On that fresh run, add two lines: `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` and then `{"productId":3,"quantity":1}` → `200 OK` each. CLI equivalent: `curl -s -X POST http://localhost:5202/basket/items -H "Content-Type: application/json" -d '{"productId":1,"quantity":2}'`.
-- [ ] `EshopClaude.Basket.Api.http` → `DELETE {{Basket_HostAddress}}/basket/items/3` → `200 OK` with only product 1 at `quantity` 2 and `unitPrice` 19.99, and `total` 39.98. CLI equivalent: `curl -s -i -X DELETE http://localhost:5202/basket/items/3`.
-- [ ] Same file, `DELETE .../basket/items/2` → `404 Not Found` (product 2 is not in the basket), and `GET {{Basket_HostAddress}}/basket` afterwards still shows product 1 at quantity 2 with `total` 39.98. Then `DELETE .../basket/items/1` → `200 OK` with no items and `total` 0, and `GET /basket` returns an empty basket.
-- [ ] Dashboard → Traces → the `DELETE /basket/items/3` trace shows a `basket-api` span and no `catalog-api` span, because the snapshot is not refreshed.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln` → all tests pass.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketApiTests"` → 14 tests passed: the 11 from basket-api/03 plus the remove, not-in-basket and remove-last-line cases.
+- [x] `dotnet test src/EshopClaude.sln --filter "FullyQualifiedName~BasketTests"` → 6 tests passed (the 4 from basket-api/03 plus `Basket.Remove` keeps-others and missing-line).
+- [x] `aspire run` from `src/` → the dashboard Resources page shows `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy.
+- [x] On that fresh run, add two lines: `POST {{Basket_HostAddress}}/basket/items` with `{"productId":1,"quantity":2}` and then `{"productId":3,"quantity":1}` → `200 OK` each. CLI equivalent: `curl -s -X POST http://localhost:5202/basket/items -H "Content-Type: application/json" -d '{"productId":1,"quantity":2}'`.
+- [x] `EshopClaude.Basket.Api.http` → `DELETE {{Basket_HostAddress}}/basket/items/3` → `200 OK` with only product 1 at `quantity` 2 and `unitPrice` 19.99, and `total` 39.98. CLI equivalent: `curl -s -i -X DELETE http://localhost:5202/basket/items/3`.
+- [x] Same file, `DELETE .../basket/items/2` → `404 Not Found` (product 2 is not in the basket), and `GET {{Basket_HostAddress}}/basket` afterwards still shows product 1 at quantity 2 with `total` 39.98. Then `DELETE .../basket/items/1` → `200 OK` with no items and `total` 0, and `GET /basket` returns an empty basket.
+- [x] Dashboard → Traces → the `DELETE /basket/items/3` trace shows a `basket-api` span and no `catalog-api` span, because the snapshot is not refreshed.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Basket.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`. `git diff --stat main...HEAD -- src/EshopClaude.AppHost` prints nothing.
 
 ## References
 - PROJECT.md §5.2 (Basket.Api: `DELETE /basket/items/{productId}` removes the line; the snapshot stays), §8 (cross-cutting rules: records, `decimal` money, Aspire defaults only).

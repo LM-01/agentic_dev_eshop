@@ -86,6 +86,66 @@ public sealed class BasketApiTests(AppHostFixture fixture)
         await AssertBasketIsEmptyAsync(client);
     }
 
+    [Fact]
+    public async Task Update_quantity_replaces_quantity_and_updates_total()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+        await AddLineAsync(client, productId: 3, quantity: 1);
+
+        var response = await client.PutAsJsonAsync("/basket/items/1", new { quantity = 5 });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var updated = await response.Content.ReadFromJsonAsync<BasketResponse>();
+        var stored = await client.GetFromJsonAsync<BasketResponse>("/basket");
+
+        AssertTShirtAt5AndMug(updated);
+        AssertTShirtAt5AndMug(stored);
+    }
+
+    [Fact]
+    public async Task Update_quantity_for_product_not_in_basket_returns_404()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+
+        var response = await client.PutAsJsonAsync("/basket/items/3", new { quantity = 2 });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        await AssertOnlyTShirtWithQuantityAsync(client, 2);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task Update_quantity_below_one_returns_400(int quantity)
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+
+        var response = await client.PutAsJsonAsync("/basket/items/1", new { quantity });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertOnlyTShirtWithQuantityAsync(client, 2);
+    }
+
+    [Fact]
+    public async Task Update_quantity_below_one_for_missing_line_returns_400()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+
+        // Quantity is validated before the line is looked up, so this is a 400, not a 404.
+        var response = await client.PutAsJsonAsync("/basket/items/1", new { quantity = 0 });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await AssertBasketIsEmptyAsync(client);
+    }
+
     // All tests share one Redis and its single key, and there is no DELETE /basket yet (basket-api/05),
     // so every test starts by deleting the key through its own connection.
     private async Task ResetBasketAsync()
@@ -93,6 +153,43 @@ public sealed class BasketApiTests(AppHostFixture fixture)
         var connectionString = await fixture.App.GetConnectionStringAsync("cache");
         await using var redis = await ConnectionMultiplexer.ConnectAsync(connectionString!);
         await redis.GetDatabase().KeyDeleteAsync("basket:demo");
+    }
+
+    // Builds the basket through the real endpoint; there is no other way to add a line.
+    private static async Task AddLineAsync(HttpClient client, int productId, int quantity)
+    {
+        var response = await client.PostAsJsonAsync("/basket/items", new { productId, quantity });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    private static async Task AssertOnlyTShirtWithQuantityAsync(HttpClient client, int quantity)
+    {
+        var basket = await client.GetFromJsonAsync<BasketResponse>("/basket");
+
+        Assert.NotNull(basket);
+
+        var line = Assert.Single(basket.Items);
+        Assert.Equal(1, line.ProductId);
+        Assert.Equal(quantity, line.Quantity);
+    }
+
+    private static void AssertTShirtAt5AndMug(BasketResponse? basket)
+    {
+        Assert.NotNull(basket);
+        Assert.Equal(2, basket.Items.Count);
+
+        var tShirt = basket.Items[0];
+        Assert.Equal(1, tShirt.ProductId);
+        Assert.Equal(19.99m, tShirt.UnitPrice);
+        Assert.Equal(5, tShirt.Quantity);
+
+        var mug = basket.Items[1];
+        Assert.Equal(3, mug.ProductId);
+        Assert.Equal(12.50m, mug.UnitPrice);
+        Assert.Equal(1, mug.Quantity);
+
+        Assert.Equal(112.45m, basket.Total);
     }
 
     private static async Task AssertBasketIsEmptyAsync(HttpClient client)

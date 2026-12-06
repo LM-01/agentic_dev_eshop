@@ -25,4 +25,25 @@ Content-Type: application/json
 
 { "productId": 1, "quantity": 0 }
 
+### Set product 1 to quantity 5 (add products 1 and 3 first): expect 200 with product 1 at quantity 5 and the new total
+
+PUT {{Basket_HostAddress}}/basket/items/1
+Content-Type: application/json
+
+{ "quantity": 5 }
+
+### Set a product that is not in the basket: expect 404 Not Found
+
+PUT {{Basket_HostAddress}}/basket/items/2
+Content-Type: application/json
+
+{ "quantity": 2 }
+
+### Set quantity 0: expect 400 Bad Request
+
+PUT {{Basket_HostAddress}}/basket/items/1
+Content-Type: application/json
+
+{ "quantity": 0 }
+
 ###

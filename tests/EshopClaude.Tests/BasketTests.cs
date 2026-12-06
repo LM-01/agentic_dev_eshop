@@ -28,4 +28,32 @@ public sealed class BasketTests
 
         Assert.Equal([1, 2], basket.Items.Select(i => i.ProductId));
     }
+
+    [Fact]
+    public void SetQuantity_replaces_quantity_on_matching_line_only()
+    {
+        var basket = new BasketModel(
+        [
+            new BasketItem(1, "Classic Cotton T-Shirt", 19.99m, 2),
+            new BasketItem(3, "Ceramic Coffee Mug", 12.50m, 1)
+        ]);
+
+        var updated = basket.SetQuantity(1, 5);
+
+        Assert.NotNull(updated);
+        Assert.Equal(2, updated.Items.Count);
+        Assert.Equal(new BasketItem(1, "Classic Cotton T-Shirt", 19.99m, 5), updated.Items[0]);
+        Assert.Equal(new BasketItem(3, "Ceramic Coffee Mug", 12.50m, 1), updated.Items[1]);
+        // The original basket is not mutated.
+        Assert.Equal(2, basket.Items[0].Quantity);
+    }
+
+    [Fact]
+    public void SetQuantity_for_missing_line_returns_null()
+    {
+        var basket = BasketModel.Empty.Add(new BasketItem(1, "Classic Cotton T-Shirt", 19.99m, 2));
+
+        Assert.Null(basket.SetQuantity(3, 5));
+        Assert.Null(BasketModel.Empty.SetQuantity(1, 5));
+    }
 }

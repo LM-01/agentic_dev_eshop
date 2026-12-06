@@ -197,8 +197,48 @@ public sealed class BasketApiTests(AppHostFixture fixture)
         await AssertBasketIsEmptyAsync(client);
     }
 
-    // All tests share one Redis and its single key, and there is no DELETE /basket yet (basket-api/05),
-    // so every test starts by deleting the key through its own connection.
+    [Fact]
+    public async Task Clear_basket_empties_a_non_empty_basket()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+        await AddLineAsync(client, productId: 1, quantity: 2);
+        await AddLineAsync(client, productId: 3, quantity: 1);
+
+        var response = await client.DeleteAsync("/basket");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var cleared = await response.Content.ReadFromJsonAsync<BasketResponse>();
+
+        Assert.NotNull(cleared);
+        Assert.Empty(cleared.Items);
+        Assert.Equal(0m, cleared.Total);
+        await AssertBasketIsEmptyAsync(client);
+    }
+
+    [Fact]
+    public async Task Clear_basket_on_empty_basket_returns_200()
+    {
+        await ResetBasketAsync();
+        using var client = fixture.App.CreateHttpClient("basket-api");
+
+        // Idempotent: clearing when there is no basket key is a no-op that still returns 200.
+        var response = await client.DeleteAsync("/basket");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var cleared = await response.Content.ReadFromJsonAsync<BasketResponse>();
+
+        Assert.NotNull(cleared);
+        Assert.Empty(cleared.Items);
+        Assert.Equal(0m, cleared.Total);
+        await AssertBasketIsEmptyAsync(client);
+    }
+
+    // All tests share one Redis and its single key, so every test starts by deleting the key through its
+    // own connection. This stays a raw Redis delete (not a call to DELETE /basket) to keep the reset path
+    // independent of the endpoint under test.
     private async Task ResetBasketAsync()
     {
         var connectionString = await fixture.App.GetConnectionStringAsync("cache");

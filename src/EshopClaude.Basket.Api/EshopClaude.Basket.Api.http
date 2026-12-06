@@ -54,4 +54,8 @@ DELETE {{Basket_HostAddress}}/basket/items/3
 
 DELETE {{Basket_HostAddress}}/basket/items/2
 
+### Clear the basket (add a line first, e.g. the POST above): expect 200 with {"items":[],"total":0}
+
+DELETE {{Basket_HostAddress}}/basket
+
 ###

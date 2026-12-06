@@ -24,6 +24,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\EshopClaude.AppHost\EshopClaude.AppHost.csproj" />
     <ProjectReference Include="..\..\src\EshopClaude.Web\EshopClaude.Web.csproj" />
+    <ProjectReference Include="..\..\src\EshopClaude.Basket.Api\EshopClaude.Basket.Api.csproj" />
   </ItemGroup>
 
 </Project>

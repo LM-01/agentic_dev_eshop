@@ -47,6 +47,8 @@ else
     </table>
 
     <p class="fw-bold" data-testid="basket-total">Total: @basket.Total.ToString("C")</p>
+
+    <button class="btn btn-outline-danger" @onclick="OnClearClicked" data-testid="basket-clear">Clear basket</button>
 }
 
 @code {
@@ -71,5 +73,10 @@ else
     private async Task OnRemoveClicked(BasketLine line)
     {
         basket = await Client.RemoveItemAsync(line.ProductId);
+    }
+
+    private async Task OnClearClicked()
+    {
+        basket = await Client.ClearAsync();
     }
 }

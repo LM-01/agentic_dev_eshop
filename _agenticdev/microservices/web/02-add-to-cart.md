@@ -1,6 +1,6 @@
 # web 02 — Add to cart
 
-**Status:** In progress
+**Status:** Done (036c682)
 
 ## Goal
 Let a visitor add a product to the shared basket from the Products page, without a page reload. This is the first web spec with a button, so it turns on interactive server rendering for the whole app so that later specs share one circuit. It is the first page to call Basket, so it adds that reference.
@@ -18,10 +18,10 @@ web/01, basket-api/02
   - No automated tests: the Playwright test is Phase 6, so verification is manual.
 
 ## Scope
-- [ ] Interactive server render mode set globally (`Routes` and `HeadOutlet` in `App.razor`).
-- [ ] Typed `BasketClient` (`https+http://basket-api`) with Web's own `AddItemRequest` record and `AddItemAsync(productId, quantity)`, which calls `POST /basket/items` with `{productId, quantity}` only.
-- [ ] Each product card has an **Add to cart** button (`data-testid`) that adds quantity 1 without a page reload.
-- [ ] AppHost: `webfrontend` adds `WithReference(basket).WaitFor(basket)`.
+- [x] Interactive server render mode set globally (`Routes` and `HeadOutlet` in `App.razor`).
+- [x] Typed `BasketClient` (`https+http://basket-api`) with Web's own `AddItemRequest` record and `AddItemAsync(productId, quantity)`, which calls `POST /basket/items` with `{productId, quantity}` only.
+- [x] Each product card has an **Add to cart** button (`data-testid`) that adds quantity 1 without a page reload.
+- [x] AppHost: `webfrontend` adds `WithReference(basket).WaitFor(basket)`.
 
 ## Data model
 `AddItemRequest` is Web's own request record for `POST /basket/items`; nothing is stored.
@@ -61,14 +61,14 @@ There is no price or name field: Basket snapshots both from Catalog.
 | `_agenticdev/microservices/README.md` | Status only |
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
-- [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] Dashboard → `webfrontend` → Environment variables: `services__catalog-api__…` and `services__basket-api__…` are present, and there is no `services__ordering-api__…`.
-- [ ] Setup: `DELETE http://localhost:5202/basket`. Browser, `/`: click **Add to cart** on product 1. DevTools → Network shows no new document request after the click, and a WebSocket connection to `/_blazor` is open.
-- [ ] `GET http://localhost:5202/basket` → one line for product 1, quantity 1, with the name and price Catalog returns for product 1. Click it again → quantity 2. Click **Add to cart** on product 3 → two lines, and `total` equals the sum of unit price × quantity.
-- [ ] Dashboard → Traces: the click shows `webfrontend` → `POST /basket/items` on `basket-api` → `GET /products/{id}` on `catalog-api`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/`, `src/EshopClaude.AppHost/` and `_agenticdev/`. `git diff main...HEAD -- src/EshopClaude.AppHost` changes only the `webfrontend` registration.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
+- [x] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
+- [x] Dashboard → `webfrontend` → Environment variables: `services__catalog-api__…` and `services__basket-api__…` are present, and there is no `services__ordering-api__…`.
+- [x] Setup: `DELETE http://localhost:5202/basket`. Browser, `/`: click **Add to cart** on product 1. DevTools → Network shows no new document request after the click, and a WebSocket connection to `/_blazor` is open.
+- [x] `GET http://localhost:5202/basket` → one line for product 1, quantity 1, with the name and price Catalog returns for product 1. Click it again → quantity 2. Click **Add to cart** on product 3 → two lines, and `total` equals the sum of unit price × quantity.
+- [x] Dashboard → Traces: the click shows `webfrontend` → `POST /basket/items` on `basket-api` → `GET /products/{id}` on `catalog-api`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/`, `src/EshopClaude.AppHost/` and `_agenticdev/`. `git diff main...HEAD -- src/EshopClaude.AppHost` changes only the `webfrontend` registration.
 
 ## References
 - PROJECT.md §5.2 (`POST /basket/items`, caller never supplies a price), §7 (Storefront: Products page), §8 (cross-cutting rules), §9 (`data-testid` for the e2e test).

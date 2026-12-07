@@ -1,6 +1,6 @@
 # web 01 — Products page
 
-**Status:** In progress
+**Status:** Done (3d8d852)
 
 ## Goal
 Show the seeded products at `/` so a visitor can browse the catalog. This is the first web page that calls a service, so it replaces the starter template content and trims the `webfrontend` registration to what the page needs.
@@ -19,10 +19,10 @@ catalog-api/03
   - No automated tests: the Playwright test is Phase 6, so verification is manual.
 
 ## Scope
-- [ ] Typed `CatalogClient` (`https+http://catalog-api`) with Web's own product record, calling `GET /products`.
-- [ ] `/` shows a grid of product cards: image, name, description and price formatted `C`. `data-testid` on the card and on its name and price.
-- [ ] Remove the template Home content and the About link. The nav shows the brand and Products.
-- [ ] AppHost: `webfrontend` keeps only `WithReference(catalog).WaitFor(catalog)`. The unused basket and ordering references and waits are removed.
+- [x] Typed `CatalogClient` (`https+http://catalog-api`) with Web's own product record, calling `GET /products`.
+- [x] `/` shows a grid of product cards: image, name, description and price formatted `C`. `data-testid` on the card and on its name and price.
+- [x] Remove the template Home content and the About link. The nav shows the brand and Products.
+- [x] AppHost: `webfrontend` keeps only `WithReference(catalog).WaitFor(catalog)`. The unused basket and ordering references and waits are removed.
 
 ## Data model
 `CatalogProduct` is a read-only DTO record; nothing is stored.
@@ -64,14 +64,14 @@ catalog-api/03
 | `_agenticdev/microservices/README.md` | Status only |
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
-- [ ] `aspire run` from `src/` → `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy on the dashboard.
-- [ ] Dashboard → `webfrontend` → Environment variables: `services__catalog-api__…` is present, and there is no `services__basket-api__…` or `services__ordering-api__…`.
-- [ ] Browser, `/` on the `webfrontend` URL from the dashboard: 8 product cards, each with an image, name, description and a price like `$19.99`. The names and prices match `GET http://localhost:5201/products`.
-- [ ] Browser: no "Hello, world!" and no About link. The nav shows the brand and Products.
-- [ ] Dashboard → Traces: the `GET /` trace of `webfrontend` shows a child call to `catalog-api` `GET /products`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/`, `src/EshopClaude.AppHost/` and `_agenticdev/`. `git diff main...HEAD -- src/EshopClaude.AppHost` changes only the `webfrontend` registration.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
+- [x] `aspire run` from `src/` → `postgres`, `catalogdb`, `orderingdb`, `cache`, pgAdmin, `catalog-api`, `ordering-api`, `basket-api` and `webfrontend` all Running and Healthy on the dashboard.
+- [x] Dashboard → `webfrontend` → Environment variables: `services__catalog-api__…` is present, and there is no `services__basket-api__…` or `services__ordering-api__…`.
+- [x] Browser, `/` on the `webfrontend` URL from the dashboard: 8 product cards, each with an image, name, description and a price like `$19.99`. The names and prices match `GET http://localhost:5201/products`.
+- [x] Browser: no "Hello, world!" and no About link. The nav shows the brand and Products.
+- [x] Dashboard → Traces: the `GET /` trace of `webfrontend` shows a child call to `catalog-api` `GET /products`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/`, `src/EshopClaude.AppHost/` and `_agenticdev/`. `git diff main...HEAD -- src/EshopClaude.AppHost` changes only the `webfrontend` registration.
 
 ## References
 - PROJECT.md §7 (Storefront: Products page), §8 (cross-cutting rules), §9 (`data-testid` for the e2e test).

@@ -28,6 +28,6 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | web | [05 — Change quantity](web/05-change-quantity.md) | `feature/web-05-change-quantity` | Done (9e5aac5) |
 | web | [06 — Remove line](web/06-remove-line.md) | `feature/web-06-remove-line` | Done (758152a) |
 | web | [07 — Clear basket](web/07-clear-basket.md) | `feature/web-07-clear-basket` | Done (b3911d0) |
-| web | [08 — Order page](web/08-order-page.md) | `feature/web-08-order-page` | Not started |
+| web | [08 — Order page](web/08-order-page.md) | `feature/web-08-order-page` | Done (fb0ba82) |
 | web | [09 — Advance status](web/09-advance-status.md) | `feature/web-09-advance-status` | Dropped |
 | web | [10 — Checkout page](web/10-checkout-page.md) | `feature/web-10-checkout-page` | Not started |

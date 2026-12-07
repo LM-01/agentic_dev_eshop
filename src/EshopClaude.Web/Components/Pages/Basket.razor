@@ -28,7 +28,12 @@ else
                 <tr data-testid="basket-line">
                     <td data-testid="basket-line-name">@line.Name</td>
                     <td data-testid="basket-line-unit-price">@line.UnitPrice.ToString("C")</td>
-                    <td data-testid="basket-line-quantity">@line.Quantity</td>
+                    <td>
+                        <input type="number" min="1" class="form-control" style="width: 6rem"
+                               value="@line.Quantity"
+                               @onchange="e => OnQuantityChanged(line, e)"
+                               data-testid="basket-line-quantity" />
+                    </td>
                     <td data-testid="basket-line-total">@((line.UnitPrice * line.Quantity).ToString("C"))</td>
                 </tr>
             }
@@ -44,5 +49,16 @@ else
     protected override async Task OnInitializedAsync()
     {
         basket = await Client.GetBasketAsync();
+    }
+
+    private async Task OnQuantityChanged(BasketLine line, ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), out var quantity) || quantity < 1)
+        {
+            // Nothing is sent: Basket would answer 400 and the basket keeps the previous quantity.
+            return;
+        }
+
+        basket = await Client.UpdateQuantityAsync(line.ProductId, quantity);
     }
 }

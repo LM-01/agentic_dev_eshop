@@ -1,6 +1,6 @@
 # web 06 — Remove line
 
-**Status:** In progress
+**Status:** Done (758152a)
 
 ## Goal
 Let a visitor remove one product line from the basket on the basket page, and see the total and the empty state follow.
@@ -21,9 +21,9 @@ web/05, basket-api/04
   - No automated tests: the Playwright test is Phase 6, so verification is manual.
 
 ## Scope
-- [ ] `BasketClient.RemoveItemAsync(productId)`, which calls `DELETE /basket/items/{productId}`.
-- [ ] Each line on `/basket` has a **Remove** button (`data-testid`).
-- [ ] After the call the page shows the basket Basket returns (the line gone, a new total, or the empty state).
+- [x] `BasketClient.RemoveItemAsync(productId)`, which calls `DELETE /basket/items/{productId}`.
+- [x] Each line on `/basket` has a **Remove** button (`data-testid`).
+- [x] After the call the page shows the basket Basket returns (the line gone, a new total, or the empty state).
 
 ## Data model
 None. `DELETE` has no body and the product id goes in the route, so no new record is added. The response is the existing `BasketResponse`, and Web stores nothing of its own.
@@ -55,15 +55,15 @@ None. `DELETE` has no body and the product id goes in the route, so no new recor
 No AppHost change and no csproj change are expected.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
-- [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] Setup: `DELETE http://localhost:5202/basket`, then add product 1 × 2 and product 3 × 1 with `POST http://localhost:5202/basket/items`. Browser, `/basket`: click **Remove** on product 3 → the line disappears, the basket total drops to 2 × the price of product 1, with no page reload.
-- [ ] `GET http://localhost:5202/basket` → only product 1 remains and `total` matches the screen.
-- [ ] Browser: click **Remove** on product 1 → the empty state shows with its link to `/`. `GET http://localhost:5202/basket` → `{"items":[],"total":0}`.
-- [ ] 404 path. Setup: `DELETE http://localhost:5202/basket`, then add product 1 × 1 and product 3 × 1, and open `/basket`. Outside the browser send `DELETE http://localhost:5202/basket/items/3` → 200. Back in the browser click **Remove** on product 3 → the line disappears, the basket total equals the `total` from `GET http://localhost:5202/basket`, and the Blazor error bar (`#blazor-error-ui`) does not appear.
-- [ ] Dashboard → Traces: the happy-path click shows `webfrontend` → `DELETE /basket/items/3` on `basket-api`, and no `catalog-api` span. The 404-path click shows `DELETE /basket/items/3` → 404 followed by `GET /basket` on `basket-api`.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`. `src/EshopClaude.AppHost/` is untouched.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
+- [x] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
+- [x] Setup: `DELETE http://localhost:5202/basket`, then add product 1 × 2 and product 3 × 1 with `POST http://localhost:5202/basket/items`. Browser, `/basket`: click **Remove** on product 3 → the line disappears, the basket total drops to 2 × the price of product 1, with no page reload.
+- [x] `GET http://localhost:5202/basket` → only product 1 remains and `total` matches the screen.
+- [x] Browser: click **Remove** on product 1 → the empty state shows with its link to `/`. `GET http://localhost:5202/basket` → `{"items":[],"total":0}`.
+- [x] 404 path. Setup: `DELETE http://localhost:5202/basket`, then add product 1 × 1 and product 3 × 1, and open `/basket`. Outside the browser send `DELETE http://localhost:5202/basket/items/3` → 200. Back in the browser click **Remove** on product 3 → the line disappears, the basket total equals the `total` from `GET http://localhost:5202/basket`, and the Blazor error bar (`#blazor-error-ui`) does not appear.
+- [x] Dashboard → Traces: the happy-path click shows `webfrontend` → `DELETE /basket/items/3` on `basket-api`, and no `catalog-api` span. The 404-path click shows `DELETE /basket/items/3` → 404 followed by `GET /basket` on `basket-api`.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`. `src/EshopClaude.AppHost/` is untouched.
 
 ## References
 - PROJECT.md §5.2 (`DELETE /basket/items/{productId}` removes the line), §7 (basket page: remove per line; empty state links back to `/`), §8 (records for DTOs, `decimal` money formatted `C`; the 404 decision above is a named exception to its failure-handling rule), §9 (step 4 of the e2e test removes product B through a `data-testid`), §12.1 J7 and N3.

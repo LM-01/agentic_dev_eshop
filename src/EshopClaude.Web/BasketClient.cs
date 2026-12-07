@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace EshopClaude.Web;
 
 // Web's own copy of the Basket add-item request. It carries no price or name.
@@ -30,6 +32,21 @@ public class BasketClient(HttpClient http)
     public async Task<BasketResponse> UpdateQuantityAsync(int productId, int quantity, CancellationToken ct = default)
     {
         var response = await http.PutAsJsonAsync($"basket/items/{productId}", new UpdateQuantityRequest(quantity), ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<BasketResponse>(ct) ?? new([], 0m);
+    }
+
+    // Returns the updated basket. A 404 means the line is already gone, so the current basket is
+    // fetched instead of throwing - a narrow exception to PROJECT.md section 8 for this call only.
+    public async Task<BasketResponse> RemoveItemAsync(int productId, CancellationToken ct = default)
+    {
+        var response = await http.DeleteAsync($"basket/items/{productId}", ct);
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return await GetBasketAsync(ct);
+        }
+
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<BasketResponse>(ct) ?? new([], 0m);
     }

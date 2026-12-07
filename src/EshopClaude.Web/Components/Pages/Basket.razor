@@ -20,6 +20,7 @@ else
                 <th>Unit price</th>
                 <th>Quantity</th>
                 <th>Total</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -35,6 +36,11 @@ else
                                data-testid="basket-line-quantity" />
                     </td>
                     <td data-testid="basket-line-total">@((line.UnitPrice * line.Quantity).ToString("C"))</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger"
+                                @onclick="() => OnRemoveClicked(line)"
+                                data-testid="basket-line-remove">Remove</button>
+                    </td>
                 </tr>
             }
         </tbody>
@@ -60,5 +66,10 @@ else
         }
 
         basket = await Client.UpdateQuantityAsync(line.ProductId, quantity);
+    }
+
+    private async Task OnRemoveClicked(BasketLine line)
+    {
+        basket = await Client.RemoveItemAsync(line.ProductId);
     }
 }

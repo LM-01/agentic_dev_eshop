@@ -1,5 +1,6 @@
 ﻿@page "/"
 @inject CatalogClient Catalog
+@inject BasketClient Basket
 
 <PageTitle>Products</PageTitle>
 
@@ -15,6 +16,7 @@
                     <h5 class="card-title" data-testid="product-name">@product.Name</h5>
                     <p class="card-text">@product.Description</p>
                     <p class="card-text fw-bold" data-testid="product-price">@product.Price.ToString("C")</p>
+                    <button class="btn btn-primary" data-testid="add-to-cart" @onclick="() => AddToCartAsync(product.Id)">Add to cart</button>
                 </div>
             </div>
         </div>
@@ -28,4 +30,6 @@
     {
         products = await Catalog.GetProductsAsync();
     }
+
+    private Task AddToCartAsync(int productId) => Basket.AddItemAsync(productId, 1);
 }

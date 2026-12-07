@@ -11,6 +11,7 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddHttpClient<CatalogClient>(c => c.BaseAddress = new Uri("https+http://catalog-api"));
+builder.Services.AddHttpClient<BasketClient>(c => c.BaseAddress = new Uri("https+http://basket-api"));
 
 builder.Services.AddOutputCache();
 

@@ -23,6 +23,7 @@ var basket = builder.AddDotnetProject("basket-api", "../EshopClaude.Basket.Api/E
 builder.AddDotnetProject("webfrontend", "../EshopClaude.Web/EshopClaude.Web.csproj")
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/health")
-    .WithReference(catalog).WaitFor(catalog);
+    .WithReference(catalog).WaitFor(catalog)
+    .WithReference(basket).WaitFor(basket);
 
 builder.Build().Run();

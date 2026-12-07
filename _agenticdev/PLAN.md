@@ -18,7 +18,7 @@ This plan puts the spec in `_agenticdev/PROJECT.md` (referred to below as "the s
 - The tests project already exists at `tests/EshopClaude.Tests` and is already in the sln. It references `EshopClaude.ApiService` and `EshopClaude.Web` and contains `WeatherForecastTemperatureTests.cs`. Both the file and the ApiService reference go in step 1.1.
 - The AppHost uses `AddDotnetProject(name, path)` from `Aspire.Hosting.Dotnet` 17.0.0 and has no ProjectReferences. The spec's §4 uses `AddProject<Projects.X>`. Step 1.2 settles which style to use.
 - The starter calls `.WithHttpHealthCheck("/health")` on each project. Keep it on every service so that `WaitFor` and the dashboard reflect real health (spec §11).
-- Web's `Routes` component has no render mode set (per-page interactivity). The nav basket count needs the layout and pages to share one interactive circuit (see 5.1).
+- Web's `Routes` component has no render mode set (per-page interactivity). Pages with buttons need interactive server rendering, set globally (see 5.1).
 
 ## Assumptions (override at approval if wrong)
 1. **Each service's schema, seed and Redis store are built in that service's own specs** (Phase 3), not in a separate data phase. Phase 2 provides only the infrastructure resources and client packages (2.1).
@@ -148,16 +148,15 @@ This is now part of Basket.Api (see 3.3):
 ## Phase 5 — Storefront pages
 These steps apply to all pages:
 - Every page uses typed clients registered in Web `Program.cs` with `https+http://<api>` base addresses.
-- Every element the Phase 6 test touches gets a `data-testid` in the step that creates the element, per spec §9: product cards, add buttons, nav count, basket lines and their quantity, remove, total, form fields, place order, order id, lines, total, status badge, advance button.
+- Every element the Phase 6 test touches gets a `data-testid` in the step that creates the element, per spec §9: product cards, add buttons, basket lines and their quantity, remove, total, form fields, place order, order id, lines, total, status badge.
 
 ### 5.1 Layout, basket state and the Products page (`/`)
 - **Branch:** set by its spec (`WOW.md` naming), written when the step starts
 - **Tasks**
   - Add `CatalogClient` and `BasketClient` with Web's own DTO records.
-  - Add a scoped `BasketState` service that holds the item count, refreshes it from Basket.Api and raises a change event.
-  - Make the app interactive server-side globally (render mode on `Routes` / `HeadOutlet` in `App.razor`), so that the layout and pages share one circuit and one `BasketState`.
-  - Nav: brand, Products, and Basket with the item count.
-  - Home page: a grid of product cards (image, name, description, price formatted `C`) with **Add to cart**, which adds quantity 1 and updates the nav count.
+  - Make the app interactive server-side globally (render mode on `Routes` / `HeadOutlet` in `App.razor`), so that the layout and pages share one circuit.
+  - Nav: brand, Products, and Basket.
+  - Home page: a grid of product cards (image, name, description, price formatted `C`) with **Add to cart**, which adds quantity 1.
   - Remove the template's leftover home content.
 - **Projects:** Web.
 - **Verify**
@@ -170,21 +169,20 @@ These steps apply to all pages:
 - **Tasks**
   - List the lines with a quantity input (PUT on change), a remove button (DELETE line), clear basket (DELETE basket), the total, and a **Checkout** link to `/checkout`.
   - Empty state links back to `/`.
-  - Every change refreshes `BasketState`.
 - **Projects:** Web.
 - **Verify**
-  - Browser: changing a quantity updates the line total, the basket total and the nav count. Remove and clear work. The empty state shows the link.
+  - Browser: changing a quantity updates the line total and the basket total. Remove and clear work. The empty state shows the link.
   - Traces show the matching PUT/DELETE calls to basket-api.
 
 ### 5.3 Checkout page (`/checkout`)
 - **Branch:** set by its spec (`WOW.md` naming), written when the step starts
 - **Tasks**
   - Show a basket summary and a form with name, email and address (all required), plus **Place order**.
-  - On success, refresh `BasketState` and navigate to `/orders/{orderId}`. On error, show a message.
+  - On success, navigate to `/orders/{orderId}`. On error, show a message.
   - With an empty basket, show a message and a link to `/`.
 - **Projects:** Web.
 - **Verify**
-  - Browser: submitting with empty fields shows validation. A valid submit redirects to `/orders/{guid}`, and the nav count drops to 0.
+  - Browser: submitting with empty fields shows validation. A valid submit redirects to `/orders/{guid}`, and the basket is empty.
   - Trace: webfrontend → basket-api → ordering-api.
 
 ### 5.4 Order page (`/orders/{id}`)
@@ -192,11 +190,10 @@ These steps apply to all pages:
 - **Tasks**
   - Add `OrderingClient`.
   - Show the order id, date, customer, lines, total and a status badge. An unknown id shows a "not found" state.
-  - **Advance status** sends a PATCH with the next enum value and is hidden once the status is `Delivered`.
 - **Projects:** Web.
 - **Verify**
-  - Browser: the order placed in 5.3 renders correctly. Advance steps through Processing → Shipped → Delivered, and then the button disappears. An unknown GUID shows not found.
-  - Trace: webfrontend → ordering-api PATCH.
+  - Browser: the order placed in 5.3 renders correctly. An unknown GUID shows not found.
+  - Trace: webfrontend → ordering-api GET.
 
 ---
 
@@ -215,7 +212,6 @@ These steps apply to all pages:
     - On the basket page, check the lines and total, set A to 3 and remove B.
     - Check out.
     - On the order page: only A × 3, the matching total, status `Submitted`.
-    - Advance; the status is `Processing`.
     - The basket is empty.
 - **Projects:** Tests.
 - **Verify**
@@ -247,9 +243,9 @@ These steps apply to all pages:
 | 3.1 | one per spec, see `microservices/README.md` | Catalog.Api + its AppHost registration | per spec: `catalog-api/01`–`04` |
 | 3.2 | one per spec, see `microservices/README.md` | Ordering.Api + its AppHost registration | per spec: `ordering-api/01`–`06` |
 | 3.3 | one per spec, see `microservices/README.md` | Basket.Api + its AppHost registration | per spec: `basket-api/01`–`06` |
-| 5.1 | set by its spec (`WOW.md` naming) | Web | browser, nav count |
+| 5.1 | set by its spec (`WOW.md` naming) | Web | browser |
 | 5.2 | set by its spec (`WOW.md` naming) | Web | browser |
 | 5.3 | set by its spec (`WOW.md` naming) | Web | browser, redirect |
-| 5.4 | set by its spec (`WOW.md` naming) | Web | browser, advance status |
+| 5.4 | set by its spec (`WOW.md` naming) | Web | browser, not found |
 | 6.1 | set by its spec (`WOW.md` naming) | Tests | Playwright e2e ×2 |
 | 6.2 | set by its spec (`WOW.md` naming) | README | spec §11 checklist |

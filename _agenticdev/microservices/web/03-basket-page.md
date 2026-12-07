@@ -21,7 +21,7 @@ web/02, basket-api/01
 ## Explicit non-goals
 - No quantity input, remove button or clear button (web/05, 06, 07).
 - No Checkout link (web/10 adds it with the checkout page).
-- No nav count (web/04).
+- No nav count.
 - Every amount shown comes from Basket's response. No page asks Catalog for a price again and no price is sent to any service.
 - Checkout is one call to Basket. No page calls Ordering to create anything.
 - No page reads a database.

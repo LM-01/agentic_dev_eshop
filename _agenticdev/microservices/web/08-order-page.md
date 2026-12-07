@@ -19,7 +19,7 @@ web/01, ordering-api/03
 ## Data model
 
 ## Explicit non-goals
-- No **Advance status** button (web/09).
+- No **Advance status** button.
 - No "my orders" or orders list page, and no link to this page from the nav. It is reached by its URL, and later by the checkout redirect (web/10).
 - No edit, cancel or delete of an order.
 - Every amount shown comes from Ordering's response. No page asks Catalog for a price again and no price is sent to any service.

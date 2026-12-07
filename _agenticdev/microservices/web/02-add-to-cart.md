@@ -19,7 +19,7 @@ web/01, basket-api/02
 ## Data model
 
 ## Explicit non-goals
-- No basket count, toast or other feedback after the click (web/04 adds the nav count).
+- No basket count, toast or other feedback after the click.
 - No basket page, quantity picker or other basket controls.
 - No price in the request and no price taken from Catalog by this page. Basket snapshots name and price from Catalog itself, and no page asks Catalog for a price again.
 - Checkout is one call to Basket. No page calls Ordering to create anything.

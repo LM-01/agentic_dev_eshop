@@ -3,17 +3,17 @@
 **Status:** Not started
 
 ## Goal
-Let a visitor empty the whole basket with one button on the basket page, and see the empty state and a nav count of 0.
+Let a visitor empty the whole basket with one button on the basket page, and see the empty state.
 
 ## Depends on
-web/03, web/04, basket-api/01, basket-api/05
+web/03, basket-api/01, basket-api/05
 
 ## Context
 
 ## Scope
 - [ ] `BasketClient.ClearAsync`, which calls `DELETE /basket`.
 - [ ] `/basket` has a **Clear basket** button (`data-testid`) when the basket has lines.
-- [ ] After the call the page shows the empty state, and `BasketState` is refreshed.
+- [ ] After the call the page shows the empty state.
 
 ## Data model
 
@@ -34,7 +34,7 @@ web/03, web/04, basket-api/01, basket-api/05
 - [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
 - [ ] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
 - [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] Setup: `DELETE http://localhost:5202/basket`, then add product 1 × 2 and product 3 × 1 with `POST http://localhost:5202/basket/items`. Browser, `/basket`: click **Clear basket** → the empty state shows with its link to `/`, and the nav count shows 0, with no page reload.
+- [ ] Setup: `DELETE http://localhost:5202/basket`, then add product 1 × 2 and product 3 × 1 with `POST http://localhost:5202/basket/items`. Browser, `/basket`: click **Clear basket** → the empty state shows with its link to `/`, with no page reload.
 - [ ] `GET http://localhost:5202/basket` → `{"items":[],"total":0}`. Reload `/basket` → still the empty state.
 - [ ] Browser: with an empty basket, `/basket` shows no **Clear basket** button.
 - [ ] Dashboard → Traces: the click shows `webfrontend` → `DELETE /basket` on `basket-api`, and no `catalog-api` or `ordering-api` span.

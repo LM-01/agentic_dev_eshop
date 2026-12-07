@@ -1,0 +1,48 @@
+@page "/basket"
+@inject BasketClient Client
+
+<PageTitle>Basket</PageTitle>
+
+<h1>Basket</h1>
+
+@if (basket.Items.Count == 0)
+{
+    <p data-testid="basket-empty">
+        Your basket is empty. <a href="">Browse products</a>
+    </p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Unit price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var line in basket.Items)
+            {
+                <tr data-testid="basket-line">
+                    <td data-testid="basket-line-name">@line.Name</td>
+                    <td data-testid="basket-line-unit-price">@line.UnitPrice.ToString("C")</td>
+                    <td data-testid="basket-line-quantity">@line.Quantity</td>
+                    <td data-testid="basket-line-total">@((line.UnitPrice * line.Quantity).ToString("C"))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p class="fw-bold" data-testid="basket-total">Total: @basket.Total.ToString("C")</p>
+}
+
+@code {
+    private BasketResponse basket = new([], 0m);
+
+    protected override async Task OnInitializedAsync()
+    {
+        basket = await Client.GetBasketAsync();
+    }
+}

@@ -1,6 +1,6 @@
 # web 03 — Basket page
 
-**Status:** In progress
+**Status:** Done (9252ce6)
 
 ## Goal
 Let a visitor review what is in the shared basket at `/basket`. It is read-only, so the controls that change the basket can each be built and verified on their own afterwards.
@@ -22,10 +22,10 @@ web/02, basket-api/01
   - No automated tests: the Playwright test is Phase 6, so verification is manual.
 
 ## Scope
-- [ ] `BasketClient.GetBasketAsync`, which calls `GET /basket` and reads it into Web's own records.
-- [ ] `/basket` lists each line: name, unit price, quantity and line total (unit price × quantity from Basket's response), plus the basket total from Basket's response. `data-testid` on the lines, their quantity and the total.
-- [ ] Empty state with a link back to `/`.
-- [ ] A Basket link in the nav.
+- [x] `BasketClient.GetBasketAsync`, which calls `GET /basket` and reads it into Web's own records.
+- [x] `/basket` lists each line: name, unit price, quantity and line total (unit price × quantity from Basket's response), plus the basket total from Basket's response. `data-testid` on the lines, their quantity and the total.
+- [x] Empty state with a link back to `/`.
+- [x] A Basket link in the nav.
 
 ## Data model
 Web's own read records for the `GET /basket` response. Nothing is stored in Web.
@@ -72,15 +72,15 @@ Web's own read records for the `GET /basket` response. Nothing is stored in Web.
 | `_agenticdev/microservices/README.md` | Status only |
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
-- [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] Dashboard → `webfrontend` → Environment variables: unchanged from web/02 (catalog-api and basket-api, no ordering-api).
-- [ ] Setup: `DELETE http://localhost:5202/basket`. Browser, `/basket`: the empty state shows with a link that goes to `/`.
-- [ ] Browser: on `/`, click **Add to cart** on product 1 twice and product 3 once. Click the Basket link in the nav → `/basket` shows two lines (quantities 2 and 1) with unit prices, line totals and a basket total equal to `total` from `GET http://localhost:5202/basket`.
-- [ ] Browser: the page has no quantity input, remove button, clear button or Checkout link.
-- [ ] Dashboard → Traces: the `GET /basket` page load shows `webfrontend` → `basket-api`, and no `catalog-api` span.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`. `src/EshopClaude.AppHost/` is untouched.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
+- [x] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
+- [x] Dashboard → `webfrontend` → Environment variables: unchanged from web/02 (catalog-api and basket-api, no ordering-api).
+- [x] Setup: `DELETE http://localhost:5202/basket`. Browser, `/basket`: the empty state shows with a link that goes to `/`.
+- [x] Browser: on `/`, click **Add to cart** on product 1 twice and product 3 once. Click the Basket link in the nav → `/basket` shows two lines (quantities 2 and 1) with unit prices, line totals and a basket total equal to `total` from `GET http://localhost:5202/basket`.
+- [x] Browser: the page has no quantity input, remove button, clear button or Checkout link.
+- [x] Dashboard → Traces: the `GET /basket` page load shows `webfrontend` → `basket-api`, and no `catalog-api` span.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`. `src/EshopClaude.AppHost/` is untouched.
 
 ## References
 - PROJECT.md §5.2 (`GET /basket` shape, snapshotted name and price), §7 (nav: brand, Products, Basket; Basket page and its empty state), §8 (money as `decimal`, formatted `C`; no failure handling beyond Aspire defaults), §9 (`data-testid` for the e2e test, which asserts lines, quantity and total).

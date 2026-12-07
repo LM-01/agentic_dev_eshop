@@ -1,6 +1,6 @@
 # web 08 — Order page
 
-**Status:** In progress
+**Status:** Done (fb0ba82)
 
 ## Goal
 Show a placed order at `/orders/{id}`. The checkout page redirects here, so this page is built first and can be checked with an order created by hand. It is the first page to call Ordering, so it adds that reference.
@@ -24,10 +24,10 @@ web/01, ordering-api/03
   - No automated tests: the Playwright test is Phase 6 (as in web/01); verification here is manual.
 
 ## Scope
-- [ ] Typed `OrderingClient` (`https+http://ordering-api`) with Web's own records and `GetOrderAsync(id)`, which calls `GET /orders/{id}`.
-- [ ] `/orders/{id}` shows the order id, date, customer, lines, total and a status badge. `data-testid` on the id, lines, total and status badge.
-- [ ] An unknown id, or an id that is not a GUID, shows a "not found" state with a link to `/`.
-- [ ] AppHost: `webfrontend` adds `WithReference(ordering).WaitFor(ordering)`.
+- [x] Typed `OrderingClient` (`https+http://ordering-api`) with Web's own records and `GetOrderAsync(id)`, which calls `GET /orders/{id}`.
+- [x] `/orders/{id}` shows the order id, date, customer, lines, total and a status badge. `data-testid` on the id, lines, total and status badge.
+- [x] An unknown id, or an id that is not a GUID, shows a "not found" state with a link to `/`.
+- [x] AppHost: `webfrontend` adds `WithReference(ordering).WaitFor(ordering)`.
 
 ## Data model
 `Order` and `OrderLine` are read-only DTO records mirroring Ordering's response; nothing is stored.
@@ -64,15 +64,15 @@ web/01, ordering-api/03
 | `_agenticdev/microservices/README.md` | Status only |
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
-- [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] Dashboard → `webfrontend` → Environment variables: `services__catalog-api__…`, `services__basket-api__…` and `services__ordering-api__…` are all present.
-- [ ] Setup, sent by you and not by a page: `DELETE http://localhost:5202/basket`, `POST http://localhost:5202/basket/items` with `{"productId":1,"quantity":2}`, then `POST http://localhost:5202/basket/checkout` with `{"name":"Ada Lovelace","email":"ada@example.com","address":"1 Analytical Way, London"}` → `200` with `{"orderId":"<guid>"}`.
-- [ ] Browser, `/orders/<guid>`: shows the id, the date, Ada Lovelace with the email and address, one line for product 1 × 2, total `$39.98` and status `Submitted`. The values match `GET http://localhost:5203/orders/<guid>`.
-- [ ] Browser: `/orders/00000000-0000-0000-0000-000000000000` and `/orders/not-a-guid` each show the "not found" state with a link to `/`.
-- [ ] Dashboard → Traces: the `GET /orders/<guid>` page load shows `webfrontend` → `GET /orders/{id}` on `ordering-api` → a postgres span.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/`, `src/EshopClaude.AppHost/` and `_agenticdev/`. `git diff main...HEAD -- src/EshopClaude.AppHost` changes only the `webfrontend` registration.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
+- [x] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
+- [x] Dashboard → `webfrontend` → Environment variables: `services__catalog-api__…`, `services__basket-api__…` and `services__ordering-api__…` are all present.
+- [x] Setup, sent by you and not by a page: `DELETE http://localhost:5202/basket`, `POST http://localhost:5202/basket/items` with `{"productId":1,"quantity":2}`, then `POST http://localhost:5202/basket/checkout` with `{"name":"Ada Lovelace","email":"ada@example.com","address":"1 Analytical Way, London"}` → `200` with `{"orderId":"<guid>"}`.
+- [x] Browser, `/orders/<guid>`: shows the id, the date, Ada Lovelace with the email and address, one line for product 1 × 2, total `$39.98` and status `Submitted`. The values match `GET http://localhost:5203/orders/<guid>`.
+- [x] Browser: `/orders/00000000-0000-0000-0000-000000000000` and `/orders/not-a-guid` each show the "not found" state with a link to `/`.
+- [x] Dashboard → Traces: the `GET /orders/<guid>` page load shows `webfrontend` → `GET /orders/{id}` on `ordering-api` → a postgres span.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/`, `src/EshopClaude.AppHost/` and `_agenticdev/`. `git diff main...HEAD -- src/EshopClaude.AppHost` changes only the `webfrontend` registration.
 
 ## References
 - PROJECT.md §7 (Storefront: the Order page), §8 (cross-cutting rules, error handling), §9 (the e2e test and its `data-testid` selectors).

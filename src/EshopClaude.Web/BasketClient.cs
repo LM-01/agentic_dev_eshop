@@ -50,4 +50,12 @@ public class BasketClient(HttpClient http)
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<BasketResponse>(ct) ?? new([], 0m);
     }
+
+    // Clears the whole basket. DELETE /basket is idempotent (always 200), so no 404 branch.
+    public async Task<BasketResponse> ClearAsync(CancellationToken ct = default)
+    {
+        var response = await http.DeleteAsync("basket", ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<BasketResponse>(ct) ?? new([], 0m);
+    }
 }

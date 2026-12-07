@@ -1,6 +1,6 @@
 # web 07 — Clear basket
 
-**Status:** In progress
+**Status:** Done (b3911d0)
 
 ## Goal
 Let a visitor empty the whole basket with one button on the basket page, and see the empty state.
@@ -19,9 +19,9 @@ web/06, basket-api/05
   - No automated tests: the Playwright test is Phase 6, so verification is manual.
 
 ## Scope
-- [ ] `BasketClient.ClearAsync`, which calls `DELETE /basket`.
-- [ ] `/basket` has a **Clear basket** button (`data-testid`) when the basket has lines.
-- [ ] After the call the page shows the empty state.
+- [x] `BasketClient.ClearAsync`, which calls `DELETE /basket`.
+- [x] `/basket` has a **Clear basket** button (`data-testid`) when the basket has lines.
+- [x] After the call the page shows the empty state.
 
 ## Data model
 None. `DELETE /basket` has no body and no route parameter, so no new record is added. The response is the existing `BasketResponse`, and Web stores nothing of its own.
@@ -52,14 +52,14 @@ None. `DELETE /basket` has no body and no route parameter, so no new record is a
 No AppHost change and no csproj change are expected.
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
-- [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] Setup: `DELETE http://localhost:5202/basket`, then add product 1 × 2 and product 3 × 1 with `POST http://localhost:5202/basket/items`. Browser, `/basket`: click **Clear basket** → the empty state shows with its link to `/`, with no page reload.
-- [ ] `GET http://localhost:5202/basket` → `{"items":[],"total":0}`. Reload `/basket` → still the empty state.
-- [ ] Browser: with an empty basket, `/basket` shows no **Clear basket** button.
-- [ ] Dashboard → Traces: the click shows `webfrontend` → `DELETE /basket` on `basket-api`, and no `catalog-api` or `ordering-api` span.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`. `src/EshopClaude.AppHost/` is untouched.
+- [x] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- [x] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
+- [x] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
+- [x] Setup: `DELETE http://localhost:5202/basket`, then add product 1 × 2 and product 3 × 1 with `POST http://localhost:5202/basket/items`. Browser, `/basket`: click **Clear basket** → the empty state shows with its link to `/`, with no page reload.
+- [x] `GET http://localhost:5202/basket` → `{"items":[],"total":0}`. Reload `/basket` → still the empty state.
+- [x] Browser: with an empty basket, `/basket` shows no **Clear basket** button.
+- [x] Dashboard → Traces: the click shows `webfrontend` → `DELETE /basket` on `basket-api`, and no `catalog-api` or `ordering-api` span.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`. `src/EshopClaude.AppHost/` is untouched.
 
 ## References
 - PROJECT.md §5.2 (`DELETE /basket` clears the basket), §7 (basket page: clear basket; empty state links back to `/`), §8 (records for DTOs, `decimal` money formatted `C`, no failure handling beyond Aspire defaults).

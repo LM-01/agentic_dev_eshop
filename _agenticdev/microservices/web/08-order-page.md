@@ -1,6 +1,6 @@
 # web 08 — Order page
 
-**Status:** Not started
+**Status:** In progress
 
 ## Goal
 Show a placed order at `/orders/{id}`. The checkout page redirects here, so this page is built first and can be checked with an order created by hand. It is the first page to call Ordering, so it adds that reference.
@@ -9,6 +9,19 @@ Show a placed order at `/orders/{id}`. The checkout page redirects here, so this
 web/01, ordering-api/03
 
 ## Context
+- **Today:** `EshopClaude.Web` has typed clients `CatalogClient` and `BasketClient` (`https+http://<svc>`), registered in `Program.cs`; pages load data in `OnInitializedAsync` (see `Basket.razor`).
+- **Today:** `App.razor` sets a global `InteractiveServer` render mode; `Routes.razor` has no `<NotFound>`.
+- **Today:** `ordering-api` `GET /orders/{id}` returns `OrderDto(Id, CreatedAt, CustomerName, CustomerEmail, ShippingAddress, Status, Total, Lines)` with `OrderLineDto(ProductId, Name, UnitPrice, Quantity)`; an unknown GUID or non-GUID is 404 (ordering-api/03).
+- **Today:** the AppHost `webfrontend` registration references `catalog` and `basket` only.
+- **Decisions:**
+  - Typed client in `src/EshopClaude.Web/OrderingClient.cs` (`https+http://ordering-api`), registered in `Program.cs` as the others are. Web's own records `Order` and `OrderLine` mirror the DTOs; no shared contracts project.
+  - `GetOrderAsync(Guid id)` calls `GET /orders/{id}` and returns `Order?`, `null` on 404 — a narrow exception to §8 for this call, like `BasketClient.RemoveItemAsync`. Any other failure throws.
+  - Route is `@page "/orders/{Id}"` with a `string` id; the page `Guid.TryParse`s it. A parse failure shows the not-found state and never calls Ordering; a well-formed GUID that returns `null` shows the same state. Forced by the DoD (`/orders/not-a-guid`) and by `Routes.razor` having no `<NotFound>`.
+  - No `@rendermode` on the page: the global `InteractiveServer` already applies.
+  - `data-testid` values: `order-id`, `order-date`, `order-customer`, `order-line`, `order-total`, `order-status`, mirroring the `basket-*` names.
+  - The date shows as UTC: `CreatedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")`.
+  - The status badge is one Bootstrap class (`badge bg-secondary`) showing whatever status string Ordering returns.
+  - No automated tests: the Playwright test is Phase 6 (as in web/01); verification here is manual.
 
 ## Scope
 - [ ] Typed `OrderingClient` (`https+http://ordering-api`) with Web's own records and `GetOrderAsync(id)`, which calls `GET /orders/{id}`.
@@ -17,6 +30,12 @@ web/01, ordering-api/03
 - [ ] AppHost: `webfrontend` adds `WithReference(ordering).WaitFor(ordering)`.
 
 ## Data model
+`Order` and `OrderLine` are read-only DTO records mirroring Ordering's response; nothing is stored.
+
+| Record | Properties |
+|---|---|
+| `Order` | `Id` (`Guid`), `CreatedAt` (`DateTime`, UTC), `CustomerName` (`string`), `CustomerEmail` (`string`), `ShippingAddress` (`string`), `Status` (`string`), `Total` (`decimal`), `Lines` (`List<OrderLine>`) |
+| `OrderLine` | `ProductId` (`int`), `Name` (`string`), `UnitPrice` (`decimal`), `Quantity` (`int`) |
 
 ## Explicit non-goals
 - No **Advance status** button.
@@ -29,8 +48,20 @@ web/01, ordering-api/03
 - No change to Catalog.Api, Basket.Api, Ordering.Api or any project other than `EshopClaude.Web`, apart from the `webfrontend` registration in the AppHost.
 
 ## Tasks
+1. **Client:** add `OrderingClient.cs` with the `Order` and `OrderLine` records and `GetOrderAsync(Guid)` (calls `GET /orders/{id}`, returns `null` on 404 as in Decisions); register it in `Program.cs` with `AddHttpClient<OrderingClient>(c => c.BaseAddress = new Uri("https+http://ordering-api"))`.
+2. **Order page:** add `Components/Pages/Order.razor`, route `/orders/{Id}` (string param), parse with `Guid.TryParse`, and load in `OnInitializedAsync`. Show the id, date, customer (name, email, address), lines, total and a status badge with the `data-testid` values from Context. A bad id or a `null` result shows the not-found state with a link to `/`.
+3. **AppHost:** add `.WithReference(ordering).WaitFor(ordering)` to the `webfrontend` registration; leave every other registration unchanged.
+4. **Verify and close:** run the Definition of Done, then set Status to Done here and in `_agenticdev/microservices/README.md` and commit them on the branch before the merge (WOW.md cycle steps 7–8).
 
 ## Files touched
+| File | Change |
+|---|---|
+| `src/EshopClaude.Web/OrderingClient.cs` | New: `Order`/`OrderLine` records and typed client |
+| `src/EshopClaude.Web/Program.cs` | Modified: registers `OrderingClient` |
+| `src/EshopClaude.Web/Components/Pages/Order.razor` | New: `/orders/{id}` page |
+| `src/EshopClaude.AppHost/AppHost.cs` | Modified: `webfrontend` adds the ordering reference |
+| `_agenticdev/microservices/web/08-order-page.md` | Status only |
+| `_agenticdev/microservices/README.md` | Status only |
 
 ## Definition of Done
 - [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
@@ -44,3 +75,6 @@ web/01, ordering-api/03
 - [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/`, `src/EshopClaude.AppHost/` and `_agenticdev/`. `git diff main...HEAD -- src/EshopClaude.AppHost` changes only the `webfrontend` registration.
 
 ## References
+- PROJECT.md §7 (Storefront: the Order page), §8 (cross-cutting rules, error handling), §9 (the e2e test and its `data-testid` selectors).
+- PLAN.md 5.4 (Order page).
+- `ordering-api/03` (the `GET /orders/{id}` endpoint and the DTO shape these records mirror); `web/01` (typed-client and page pattern).

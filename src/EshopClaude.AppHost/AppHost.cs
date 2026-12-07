@@ -24,6 +24,7 @@ builder.AddDotnetProject("webfrontend", "../EshopClaude.Web/EshopClaude.Web.cspr
     .WithExternalHttpEndpoints()
     .WithHttpHealthCheck("/health")
     .WithReference(catalog).WaitFor(catalog)
-    .WithReference(basket).WaitFor(basket);
+    .WithReference(basket).WaitFor(basket)
+    .WithReference(ordering).WaitFor(ordering);
 
 builder.Build().Run();

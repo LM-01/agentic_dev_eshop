@@ -1,0 +1,80 @@
+@page "/orders/{Id}"
+@inject OrderingClient Client
+
+<PageTitle>Order</PageTitle>
+
+@if (notFound)
+{
+    <h1>Order not found</h1>
+    <p data-testid="order-not-found">
+        We couldn't find that order. <a href="">Back to products</a>
+    </p>
+}
+else if (order is null)
+{
+    <h1>Order</h1>
+    <p>Loading…</p>
+}
+else
+{
+    <h1>Order <span data-testid="order-id">@order.Id</span></h1>
+
+    <p>
+        <span class="badge bg-secondary" data-testid="order-status">@order.Status</span>
+        <span class="text-muted ms-2" data-testid="order-date">@order.CreatedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")</span>
+    </p>
+
+    <address data-testid="order-customer">
+        <div>@order.CustomerName</div>
+        <div>@order.CustomerEmail</div>
+        <div>@order.ShippingAddress</div>
+    </address>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Unit price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var line in order.Lines)
+            {
+                <tr data-testid="order-line">
+                    <td>@line.Name</td>
+                    <td>@line.UnitPrice.ToString("C")</td>
+                    <td>@line.Quantity</td>
+                    <td>@((line.UnitPrice * line.Quantity).ToString("C"))</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p class="fw-bold" data-testid="order-total">Total: @order.Total.ToString("C")</p>
+}
+
+@code {
+    [Parameter]
+    public string Id { get; set; } = "";
+
+    // Fully qualified: the page class is also named Order, which would otherwise shadow the DTO record.
+    private EshopClaude.Web.Order? order;
+    private bool notFound;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Guid.TryParse(Id, out var id))
+        {
+            notFound = true;
+            return;
+        }
+
+        order = await Client.GetOrderAsync(id);
+        if (order is null)
+        {
+            notFound = true;
+        }
+    }
+}

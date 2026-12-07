@@ -21,7 +21,7 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | basket-api | [04 — Remove item](basket-api/04-remove-item.md) | `feature/basket-api-04-remove-item` | Done (8fddab8) |
 | basket-api | [05 — Clear basket](basket-api/05-clear-basket.md) | `feature/basket-api-05-clear-basket` | Done (ff68856) |
 | basket-api | [06 — Checkout](basket-api/06-checkout.md) | `feature/basket-api-06-checkout` | Done (fc1dfcf) |
-| web | [01 — Products page](web/01-products-page.md) | `feature/web-01-products-page` | Not started |
+| web | [01 — Products page](web/01-products-page.md) | `feature/web-01-products-page` | In progress |
 | web | [02 — Add to cart](web/02-add-to-cart.md) | `feature/web-02-add-to-cart` | Not started |
 | web | [03 — Basket page](web/03-basket-page.md) | `feature/web-03-basket-page` | Not started |
 | web | [04 — Nav basket count](web/04-nav-basket-count.md) | `feature/web-04-nav-basket-count` | Dropped |

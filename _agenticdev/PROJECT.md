@@ -23,7 +23,7 @@ Browser ──► Web (Blazor Server, only external endpoint)
 ```
 - The Web server calls the APIs through typed `HttpClient`s using service discovery (`https+http://catalog-api` etc.). The browser never calls an API, so there is no CORS.
 - APIs have no external endpoints (`WithExternalHttpEndpoints()` only on Web).
-- Dependencies: Web→Catalog, Web→Basket, Web→Ordering (read order, advance status), Basket→Catalog, Basket→Ordering. Ordering and Catalog call nobody.
+- Dependencies: Web→Catalog, Web→Basket, Web→Ordering (read order), Basket→Catalog, Basket→Ordering. Ordering and Catalog call nobody.
 - Each consumer defines its own DTO records. No shared contracts project.
 
 ## 3. Solution layout (`src/`, prefix kept from the starter)
@@ -96,7 +96,7 @@ Read-only. No other endpoints.
 | POST | `/orders` `{customer…, lines[]}` | creates the order as `Submitted`, returns `201` with `{id}` |
 | GET | `/orders/{id}` | full order, or 404 |
 | GET | `/orders` | all orders (CRUD list; not used by the storefront) |
-| PATCH | `/orders/{id}/status` `{status}` | sets status to a valid enum value (no transition rules); 400 on an unknown value |
+| PATCH | `/orders/{id}/status` `{status}` | sets status to a valid enum value (no transition rules); 400 on an unknown value (not used by the storefront) |
 | DELETE | `/orders/{id}` | deletes the order, 204 (not used by the storefront) |
 Ordering.Api stays simple: plain CRUD over orders with no business workflow. It contains no checkout logic and never calls Catalog or Basket. The storefront has no "my orders" page; the GUID in the URL is its only way to reach an order.
 
@@ -111,13 +111,13 @@ Ordering.Api stays simple: plain CRUD over orders with no business workflow. It 
 Failure: if Ordering fails, the error propagates (500), the basket stays, and nothing is compensated or retried beyond the Aspire default resilience handler.
 
 ## 7. Storefront (Blazor Server, Interactive Server)
-Layout nav: brand, Products, Basket (with item count).
+Layout nav: brand, Products, Basket.
 | Page | Route | Content / actions |
 |---|---|---|
-| Products | `/` | Grid of cards (image, name, description, price) with **Add to cart** (adds quantity 1). Updates the nav count through a scoped `BasketState` service shared by the layout and pages. |
+| Products | `/` | Grid of cards (image, name, description, price) with **Add to cart** (adds quantity 1). |
 | Basket | `/basket` | Lines with qty input (PUT), remove (DELETE), clear basket, total, **Checkout** button. Empty state links back to `/`. |
 | Checkout | `/checkout` | Name, email, address; **Place order**. Shows the basket summary. Redirects on success. |
-| Order | `/orders/{id}` | Order id, date, customer, lines, total, status badge, and an **Advance status** button that calls the PATCH endpoint with the next enum value (demo control; hidden once the status is Delivered). |
+| Order | `/orders/{id}` | Order id, date, customer, lines, total, status badge. Read-only. |
 Journey: Products → Add (repeat) → Basket (adjust) → Checkout → Order. Typed clients: `CatalogClient`, `BasketClient`, `OrderingClient`. Delete `WeatherApiClient.cs` and the weather/counter pages if unused.
 
 ## 8. Cross-cutting rules
@@ -130,12 +130,11 @@ xUnit + `Aspire.Hosting.Testing` (`DistributedApplicationTestingBuilder.CreateAs
 Happy path through the real UI against the `webfrontend` endpoint:
 1. Wait for all resources healthy.
 2. Open `/`, assert the seeded products render.
-3. Add product A twice and product B once → basket count shows 3.
+3. Add product A twice and product B once.
 4. Open `/basket`, assert lines (A qty 2, B qty 1) and total, set A's quantity to 3, remove B.
 5. Go to `/checkout`, fill the form, **Place order**.
 6. Assert the redirect to `/orders/{guid}` with only A × 3, the matching total, and status `Submitted`. Use `data-testid` attributes for selectors.
-7. Click **Advance status**, assert `Processing`.
-8. Open `/basket`, assert it is empty.
+7. Open `/basket`, assert it is empty.
 Because the basket is a single shared key, the test is the only user and must start from a clean Redis (a fresh container per run covers this).
 
 ## 10. Build order (agent task list)

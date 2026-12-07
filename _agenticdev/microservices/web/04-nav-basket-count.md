@@ -1,6 +1,6 @@
 # web 04 — Nav basket count
 
-**Status:** Not started
+**Status:** Dropped
 
 ## Goal
 Show how many items are in the basket in the nav on every page, and keep it current after the visitor adds a product. A scoped state service that the layout and the pages share is what the later basket controls refresh. It is a separate spec from the basket page because it needs the shared circuit from web/02 and nothing on the basket page.

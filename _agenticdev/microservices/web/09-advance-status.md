@@ -1,6 +1,6 @@
 # web 09 — Advance status
 
-**Status:** Not started
+**Status:** Dropped
 
 ## Goal
 Let a visitor move an order along on the order page with an **Advance status** button, as a demo control (status is changed by hand, for show).

@@ -24,10 +24,10 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | web | [01 — Products page](web/01-products-page.md) | `feature/web-01-products-page` | Not started |
 | web | [02 — Add to cart](web/02-add-to-cart.md) | `feature/web-02-add-to-cart` | Not started |
 | web | [03 — Basket page](web/03-basket-page.md) | `feature/web-03-basket-page` | Not started |
-| web | [04 — Nav basket count](web/04-nav-basket-count.md) | `feature/web-04-nav-basket-count` | Not started |
+| web | [04 — Nav basket count](web/04-nav-basket-count.md) | `feature/web-04-nav-basket-count` | Dropped |
 | web | [05 — Change quantity](web/05-change-quantity.md) | `feature/web-05-change-quantity` | Not started |
 | web | [06 — Remove line](web/06-remove-line.md) | `feature/web-06-remove-line` | Not started |
 | web | [07 — Clear basket](web/07-clear-basket.md) | `feature/web-07-clear-basket` | Not started |
 | web | [08 — Order page](web/08-order-page.md) | `feature/web-08-order-page` | Not started |
-| web | [09 — Advance status](web/09-advance-status.md) | `feature/web-09-advance-status` | Not started |
+| web | [09 — Advance status](web/09-advance-status.md) | `feature/web-09-advance-status` | Dropped |
 | web | [10 — Checkout page](web/10-checkout-page.md) | `feature/web-10-checkout-page` | Not started |

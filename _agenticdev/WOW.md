@@ -15,6 +15,8 @@ How the team and Claude Code deliver work on this repository. Scope is in `PROJE
 - The spec is the first commit on the branch, before any code.
 - Merge into main with `git merge --no-ff`, then delete the branch.
 - Feature branches stay local and are never pushed.
+- Work that is not a spec (tooling, docs, process) goes on `chore/<short-name>`, branched from main, merged with `--no-ff` and deleted the same way.
+- A chore that drops, renames or changes the scope of something greps `PROJECT.md`, `PLAN.md`, `CLAUDE.md` and the open specs for every name it changes, and fixes each hit in the same chore.
 - No direct commits to main.
 
 ## Folder layout

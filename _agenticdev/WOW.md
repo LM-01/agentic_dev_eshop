@@ -54,16 +54,16 @@ Specs reference these and do not restate them.
    - Commit the spec file as the first commit.
 3. **Start a fresh Claude Code session.**
    - `/clear` or a new session. Point it at the spec file only.
-4. **Plan in plan mode and approve the plan.**
-   - Claude reads the spec and proposes a plan; a human reviews and approves it.
+4. **Plan.**
+   - Claude reads the spec and proposes a plan. With Plan review `required`, a human approves it in plan mode; with `skip`, the plan is printed and work goes on.
    - If the plan touches another service, stop and split or fix the spec.
 5. **Implement in auto mode.**
    - Stay inside the spec's scope; note anything else as a follow-up, don't build it.
-6. **Verify manually.**
-   - Run the spec's Definition of Done: dashboard, HTTP checks, pgAdmin, browser, tests as listed.
+6. **Verify.**
+   - Run the standard Definition of Done and every Automated line of the spec; all must pass. Manual lines are optional demos.
 7. **Commit on the branch and merge to main.**
    - Make the step 8 status edits first and include them in the branch's last commit, so main gets no direct commit.
-   - Then `git switch main` and `git merge --no-ff feature/<service>-<NN>-<short-name>`.
+   - Then `git switch main` and `git merge --no-ff feature/<service>-<NN>-<short-name>`. No prompt when every Automated line passed and the review returned PASS; pushing `main` always asks first.
 8. **Mark the spec Done.**
    - Status is Done in the spec file and in the `microservices/README.md` status table (committed in step 7).
 9. **Delete the feature branch.**
@@ -76,5 +76,5 @@ Specs reference these and do not restate them.
 
 ## Session hygiene
 - One spec, one fresh session. Clear the context between specs.
-- Plan mode before implementing, and a human approves the plan.
-- Before any commit: `dotnet build` passes, `aspire run` starts every resource healthy, and the spec's Definition of Done passes.
+- Plan before implementing; a human approves the plan when Plan review is `required`.
+- Before any commit: the standard Definition of Done and the spec's Automated lines pass.

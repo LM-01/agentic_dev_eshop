@@ -1,6 +1,6 @@
 ---
 name: auto-spec
-description: Run one spec end to end by sequencing /new-spec, /start-spec and /finish-spec, with two human gates (spec buildable, plan approved). It only sequences; the three skills hold the procedures.
+description: Run one spec end to end by sequencing /new-spec, /start-spec and /finish-spec. It stops for a human only on open questions, on Plan review `required`, and before pushing main. It only sequences; the three skills hold the procedures.
 argument-hint: <service> <NN>
 disable-model-invocation: true
 allowed-tools:
@@ -34,15 +34,14 @@ All phases run in this one session, so a file already read or written here is in
 
 ## Phases
 1. **/new-spec.** Follow `new-spec`.
-2. **Gate one.** Do not print the spec. Show me: its path, the Goal, the Decisions from Context, the Scope items, the number of Definition of Done checks and which ones I will have to run by hand, and the "to decide" list. Ask me to confirm it is buildable; I open the file if I want the full text. On no, stop; the spec stays as written.
+2. **Gate one, only on open questions.** These checks are mechanical; never skip one on your own judgement. If Open questions is not "None" or a decision is tagged `agent: needs confirmation`: show me the spec path and those items, and stop. Otherwise print one line (path, Covers, Plan review, count of Automated and Manual DoD lines) and go on.
 3. **/start-spec.** Follow `start-spec`, up to its plan.
-4. **Gate two.** The plan is the gate: present it for my approval. On no, stop; the branch and spec commit stay.
-5. **/finish-spec.** Follow `finish-spec`, including its own confirmation before the merge and push.
+4. **Gate two, only on Plan review `required`.** `required`: the plan is the gate; present it for my approval. On no, stop; the branch and spec commit stay. `skip`: print the plan and go on.
+5. **/finish-spec.** Follow `finish-spec`, including its confirmation before the push.
 6. **Refusals.** If any phase refuses (a `Refused:` line, a failed preflight, or a stop on a Done or ambiguous spec), stop at once. Report which skill refused and why. Never work around it, and never run the next phase.
 7. **Close-out.** Print the report from `finish-spec` step 9 unchanged.
 
 ## When not to use this
 Run the skills by hand, one at a time, when:
-- The spec introduces a pattern this repository has not built before. The plan needs a closer review than one gate gives.
 - The spec touches more than one service. Split it first (WOW.md: one spec, one service).
 - The spec's Definition of Done has a check nobody can actually run. Fix the spec before building.

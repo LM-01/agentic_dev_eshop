@@ -1,6 +1,6 @@
 # web 10 — Checkout page
 
-**Status:** In progress
+**Status:** Done (b4ac37f)
 **Covers:** the checkout call, the `/checkout` form, its empty state, and the link from `/basket`.
 **Plan review:** required
 
@@ -21,12 +21,12 @@ web/03, web/08, basket-api/01, basket-api/06
 None.
 
 ## Scope
-- [ ] `BasketClient.CheckoutAsync(name, email, address)` calls `POST /basket/checkout` with `{name, email, address}` only and reads `{orderId}`.
-- [ ] `/checkout` shows a basket summary (lines and total from `GET /basket`) and a form with name, email and address, all required, and **Place order**. `data-testid` on each field and the button.
-- [ ] Empty fields show validation messages and send nothing.
-- [ ] On success, go to `/orders/{orderId}`. On an error, show a message and leave the basket as it is.
-- [ ] With an empty basket, `/checkout` shows a message with a link to `/`.
-- [ ] A **Checkout** link on `/basket`.
+- [x] `BasketClient.CheckoutAsync(name, email, address)` calls `POST /basket/checkout` with `{name, email, address}` only and reads `{orderId}`.
+- [x] `/checkout` shows a basket summary (lines and total from `GET /basket`) and a form with name, email and address, all required, and **Place order**. `data-testid` on each field and the button.
+- [x] Empty fields show validation messages and send nothing.
+- [x] On success, go to `/orders/{orderId}`. On an error, show a message and leave the basket as it is.
+- [x] With an empty basket, `/checkout` shows a message with a link to `/`.
+- [x] A **Checkout** link on `/basket`.
 
 ## Data model
 Web's own records `CheckoutRequest(Name, Email, Address)` and `CheckoutResponse(OrderId)`. Nothing is stored.
@@ -52,7 +52,7 @@ Web's own records `CheckoutRequest(Name, Email, Address)` and `CheckoutResponse(
 
 ## Definition of Done
 **Automated (required):**
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
+- [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
 
 **Manual (optional, demo):**
 - [ ] `aspire run` from `src/` → every resource Running and Healthy.

@@ -48,6 +48,7 @@ else
 
     <p class="fw-bold" data-testid="basket-total">Total: @basket.Total.ToString("C")</p>
 
+    <a class="btn btn-primary me-2" href="checkout" data-testid="basket-checkout">Checkout</a>
     <button class="btn btn-outline-danger" @onclick="OnClearClicked" data-testid="basket-clear">Clear basket</button>
 }
 

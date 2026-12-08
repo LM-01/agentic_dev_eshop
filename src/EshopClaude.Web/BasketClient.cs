@@ -13,6 +13,11 @@ public record BasketLine(int ProductId, string Name, decimal UnitPrice, int Quan
 
 public record BasketResponse(List<BasketLine> Items, decimal Total);
 
+// Web's own copies of the POST /basket/checkout request and response. The request carries no price or total.
+public record CheckoutRequest(string Name, string Email, string Address);
+
+public record CheckoutResponse(Guid OrderId);
+
 // Typed client for Basket.Api, reached through Aspire service discovery.
 public class BasketClient(HttpClient http)
 {
@@ -49,6 +54,17 @@ public class BasketClient(HttpClient http)
 
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<BasketResponse>(ct) ?? new([], 0m);
+    }
+
+    // Places the order through Basket, which owns checkout, and returns the new order id.
+    // Any failure throws (Basket answers 500 when Ordering fails and keeps the basket).
+    public async Task<Guid> CheckoutAsync(string name, string email, string address, CancellationToken ct = default)
+    {
+        var response = await http.PostAsJsonAsync("basket/checkout", new CheckoutRequest(name, email, address), ct);
+        response.EnsureSuccessStatusCode();
+        var result = await response.Content.ReadFromJsonAsync<CheckoutResponse>(ct)
+            ?? throw new InvalidOperationException("Basket returned an empty checkout response.");
+        return result.OrderId;
     }
 
     // Clears the whole basket. DELETE /basket is idempotent (always 200), so no 404 branch.

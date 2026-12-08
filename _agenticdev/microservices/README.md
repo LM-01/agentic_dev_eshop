@@ -2,7 +2,7 @@
 
 One row per spec. Update the status in the spec file and here when a spec is Done (WOW.md, cycle step 8).
 
-**Reviewer trial** (retrospective 2026-12-07, action 5): 1 of 5 specs reviewed, 0 findings. `/finish-spec` updates this line; at 5 specs with 0 findings, drop the review step.
+**Reviewer trial** (retrospective 2026-12-07, action 5): 2 of 5 specs reviewed, 0 findings. `/finish-spec` updates this line; at 5 specs with 0 findings, drop the review step.
 
 | Service | Spec | Branch | Status |
 |---|---|---|---|
@@ -33,3 +33,4 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | web | [08 — Order page](web/08-order-page.md) | `feature/web-08-order-page` | Done (fb0ba82) |
 | web | [09 — Advance status](web/09-advance-status.md) | `feature/web-09-advance-status` | Dropped |
 | web | [10 — Checkout page](web/10-checkout-page.md) | `feature/web-10-checkout-page` | Done (b4ac37f) |
+| web | [11 — Dedicated order page](web/11-dedicated-order-page.md) | `feature/web-11-dedicated-order-page` | Done (4393179) |

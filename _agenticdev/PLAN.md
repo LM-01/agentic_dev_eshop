@@ -155,7 +155,7 @@ These steps apply to all pages:
 - **Tasks**
   - Add `CatalogClient` and `BasketClient` with Web's own DTO records.
   - Make the app interactive server-side globally (render mode on `Routes` / `HeadOutlet` in `App.razor`), so that the layout and pages share one circuit.
-  - Nav: brand, Products, and Basket.
+  - Nav: brand, Products, Basket, and Orders.
   - Home page: a grid of product cards (image, name, description, price formatted `C`) with **Add to cart**, which adds quantity 1.
   - Remove the template's leftover home content.
 - **Projects:** Web.

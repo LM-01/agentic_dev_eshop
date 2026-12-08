@@ -10,7 +10,7 @@ A minimal e-commerce demo that shows agentic coding with microservices: small sc
 **Out of scope:** login/identity, payments, deployment.
 
 ### Deliberately left out
-Users/sessions; per-visitor baskets; stock; categories, search, paging; product detail page; admin/CRUD for products; "my orders" page; order cancel/delete in the UI; currency handling (USD implied); payment/fulfillment logic (status is changed manually, for show); EF migrations; shared contracts library; API gateway/CORS; retries, circuit breakers, fallbacks, compensation (Aspire `ServiceDefaults` resilience only); input validation beyond basics (required form fields, quantity ≥ 1, valid status value); auth on any endpoint.
+Users/sessions; per-visitor baskets; stock; categories, search, paging; product detail page; admin/CRUD for products; order cancel/delete in the UI; currency handling (USD implied); payment/fulfillment logic (status is changed manually, for show); EF migrations; shared contracts library; API gateway/CORS; retries, circuit breakers, fallbacks, compensation (Aspire `ServiceDefaults` resilience only); input validation beyond basics (required form fields, quantity ≥ 1, valid status value); auth on any endpoint.
 
 ## 2. Architecture
 ```
@@ -95,10 +95,10 @@ Read-only. No other endpoints.
 |---|---|---|
 | POST | `/orders` `{customer…, lines[]}` | creates the order as `Submitted`, returns `201` with `{id}` |
 | GET | `/orders/{id}` | full order, or 404 |
-| GET | `/orders` | all orders (CRUD list; not used by the storefront) |
+| GET | `/orders` | all orders (CRUD list; used by the storefront Orders page) |
 | PATCH | `/orders/{id}/status` `{status}` | sets status to a valid enum value (no transition rules); 400 on an unknown value (not used by the storefront) |
 | DELETE | `/orders/{id}` | deletes the order, 204 (not used by the storefront) |
-Ordering.Api stays simple: plain CRUD over orders with no business workflow. It contains no checkout logic and never calls Catalog or Basket. The storefront has no "my orders" page; the GUID in the URL is its only way to reach an order.
+Ordering.Api stays simple: plain CRUD over orders with no business workflow. It contains no checkout logic and never calls Catalog or Basket. The storefront lists all orders on `/orders` (there is no identity to filter by), and each opens `/orders/{id}`.
 
 ## 6. Checkout flow (owned by Basket.Api)
 1. Web `/checkout` form posts `{name, email, address}` (all required) to `POST /basket/checkout`.
@@ -111,12 +111,13 @@ Ordering.Api stays simple: plain CRUD over orders with no business workflow. It 
 Failure: if Ordering fails, the error propagates (500), the basket stays, and nothing is compensated or retried beyond the Aspire default resilience handler.
 
 ## 7. Storefront (Blazor Server, Interactive Server)
-Layout nav: brand, Products, Basket.
+Layout nav: brand, Products, Basket, Orders.
 | Page | Route | Content / actions |
 |---|---|---|
 | Products | `/` | Grid of cards (image, name, description, price) with **Add to cart** (adds quantity 1). |
 | Basket | `/basket` | Lines with qty input (PUT), remove (DELETE), clear basket, total, **Checkout** button. Empty state links back to `/`. |
 | Checkout | `/checkout` | Name, email, address; **Place order**. Shows the basket summary. Redirects on success. |
+| Orders | `/orders` | All orders in Ordering's order (newest first): id (links to the order), date, customer, total, status. Empty state links to `/`. |
 | Order | `/orders/{id}` | Order id, date, customer, lines, total, status badge. Read-only. |
 Journey: Products → Add (repeat) → Basket (adjust) → Checkout → Order. Typed clients: `CatalogClient`, `BasketClient`, `OrderingClient`. Delete `WeatherApiClient.cs` and the weather/counter pages if unused.
 

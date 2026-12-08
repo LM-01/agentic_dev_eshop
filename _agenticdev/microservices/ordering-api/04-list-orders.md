@@ -3,7 +3,7 @@
 **Status:** Done (4fb0eae)
 
 ## Goal
-List every order, completing the CRUD read side of Ordering.Api. The storefront does not use it (PROJECT.md §5.3: "CRUD list; not used by the storefront"), so it exists for the API's completeness and for inspection. Each item has the same shape as `GET /orders/{id}`.
+List every order, completing the CRUD read side of Ordering.Api. It was built for the API's completeness and for inspection; the storefront Orders page (web/11) now uses it (PROJECT.md §5.3: "CRUD list; used by the storefront Orders page"). Each item has the same shape as `GET /orders/{id}`.
 
 ## Depends on
 ordering-api/03
@@ -67,6 +67,6 @@ No AppHost change: the `ordering-api` registration from ordering-api/01 is enoug
 - [x] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Ordering.Api/`, `tests/EshopClaude.Tests/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
 
 ## References
-- PROJECT.md §5.3 (Ordering.Api: `GET /orders` returns all orders, a CRUD list not used by the storefront; `Total` computed from the lines), §8 (records for DTOs).
+- PROJECT.md §5.3 (Ordering.Api: `GET /orders` returns all orders, a CRUD list used by the storefront Orders page; `Total` computed from the lines), §8 (records for DTOs).
 - PLAN.md 3.2 (Ordering.Api specs).
 - `ordering-api/03` (the `OrderDto` mapping and the test records this spec reuses); `catalog-api/03` (list endpoint, `.http` and test style).

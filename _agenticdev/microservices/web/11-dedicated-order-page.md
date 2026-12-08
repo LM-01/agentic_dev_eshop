@@ -1,6 +1,6 @@
 # web 11 — Dedicated order page
 
-**Status:** In progress
+**Status:** Done (4393179)
 **Covers:** An `/orders` list page and a nav link to it, so placed orders can be found in the UI.
 **Plan review:** required
 
@@ -28,10 +28,10 @@ web/10, web/08, ordering-api/04
 None.
 
 ## Scope
-- [ ] `OrderingClient.GetOrdersAsync()` calls `GET /orders` and returns `List<Order>`.
-- [ ] `/orders` page with the rows (`orders-row`) and empty state (`orders-empty`) from Context.
-- [ ] Nav link **Orders** (`nav-orders`) in the layout.
-- [ ] Fix the stale docs below.
+- [x] `OrderingClient.GetOrdersAsync()` calls `GET /orders` and returns `List<Order>`.
+- [x] `/orders` page with the rows (`orders-row`) and empty state (`orders-empty`) from Context.
+- [x] Nav link **Orders** (`nav-orders`) in the layout.
+- [x] Fix the stale docs below.
 
 ## Data model
 None: the list reuses web/08's `Order` record; nothing is stored.
@@ -57,7 +57,7 @@ None: the list reuses web/08's `Order` record; nothing is stored.
 
 ## Definition of Done
 **Automated (required):**
-- `git diff main...HEAD -- src/EshopClaude.AppHost src/EshopClaude.Ordering.Api` → empty.
+- [x] `git diff main...HEAD -- src/EshopClaude.AppHost src/EshopClaude.Ordering.Api` → empty.
 
 **Manual (optional, demo):**
 - Place two orders as in web/08. Browser: **Orders** in the nav opens `/orders`, listing both newest first, matching `GET http://localhost:5203/orders`; an id opens `/orders/<guid>`.

@@ -2,6 +2,8 @@
 
 One row per spec. Update the status in the spec file and here when a spec is Done (WOW.md, cycle step 8).
 
+**Reviewer trial** (retrospective 2026-12-07, action 5): 0 of 5 specs reviewed, 0 findings. `/finish-spec` updates this line; at 5 specs with 0 findings, drop the review step.
+
 | Service | Spec | Branch | Status |
 |---|---|---|---|
 | catalog-api | [01 — Product schema](catalog-api/01-product-schema.md) | `feature/catalog-api-01-product-schema` | Done |

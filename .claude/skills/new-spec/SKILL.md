@@ -12,7 +12,7 @@ Prepare spec `$ARGUMENTS` = `<service> <NN> [slug] ["title"]`. `<service>` is `c
 - Write only Markdown under `_agenticdev/`. Never create a branch, commit, or touch `src/` or `tests/`.
 - Never overwrite an existing spec file; change it only with Edit, section by section.
 - Leave `**Status:**` as `Not started`. Do not edit the Status of a Done spec; report it and stop.
-- Do not invent answers. Anything not in the documents or in my answers goes on the "to decide" list.
+- Do not invent answers. Anything not in the documents or in my answers, including any behaviour you would add and any exception to PROJECT.md, goes in Open questions as `agent: needs confirmation`, never into Decisions as mine.
 
 ## Steps
 1. **Resolve.** Glob `_agenticdev/microservices/<service>/<NN>-*.md`. More than one match: list them and stop.

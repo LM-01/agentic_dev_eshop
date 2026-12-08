@@ -3,11 +3,11 @@
 How the team and Claude Code deliver work on this repository. Scope is in `PROJECT.md`, build order in `PLAN.md`, repo rules in `CLAUDE.md`.
 
 ## Principles
-- One spec is one sub-feature, one feature branch, one merge to main.
+- One spec covers one or more related sub-features of one service (its **Covers** line), on one feature branch, with one merge to main.
 - A spec changes exactly one microservice and its own AppHost registration.
 - main always builds and runs. Every merge leaves a working solution.
 - Every spec is self-contained, so a fresh session only needs to read that one file.
-- A spec's Definition of Done lists checks you can run, each with the exact command or request and the expected result. "It works" is not a Definition of Done.
+- A spec's Definition of Done lists checks you can run, each with the exact command or request and the expected result. "It works" is not a Definition of Done. Automated lines are required; manual lines are optional demos.
 
 ## Branches and merges
 - One spec is one feature branch, named `feature/<service>-<NN>-<short-name>`, branched from main.
@@ -27,9 +27,23 @@ _agenticdev/
 ```
 - `<service>` is one of `catalog-api`, `basket-api`, `ordering-api`, `web`, matching the AppHost resource names for the APIs.
 - Specs are numbered per service (`01`, `02`, …) in build order. Once a spec is merged, its number never changes.
-- A dropped spec keeps its number and is marked Dropped in the status table.
-- Every spec follows `_agenticdev/templates/spec-template.md`.
+- A dropped spec keeps its number and is marked `Dropped (<reason>)`.
+- Every spec follows `_agenticdev/templates/spec-template.md` and stays at or under 4 KB.
 - `_agenticdev/microservices/README.md` holds the status table for all specs. Update it in the same change as any spec that is added, split or renamed.
+
+## Standing rules for every spec
+Specs reference these and do not restate them.
+
+**Standard Definition of Done** (automated, required):
+- `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
+- Docker running, `dotnet test src/EshopClaude.sln --no-build` → all tests pass. `AppHostFixture` starts the AppHost and waits until every resource is healthy, so this is the automated `aspire run` health check.
+- `git diff --stat main...HEAD` → changes only in the spec's service, its AppHost registration, `tests/EshopClaude.Tests/` and `_agenticdev/`.
+
+**Standing non-goals:**
+- Nothing from the PROJECT.md "Out of scope" list: no login or identity, no payments, no deployment.
+- No change to another service, and no read of another service's database (no page reads a database).
+- No price sent by a caller, and no product data re-fetched after Basket snapshots it.
+- No behaviour the spec does not ask for (CLAUDE.md, Decisions).
 
 ## The cycle, per spec
 1. **Pick the next spec.**

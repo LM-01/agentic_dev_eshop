@@ -17,8 +17,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Workflow
 
-- Foundation work is committed on `main`. From the first spec, one spec is one sub-feature on one feature branch, merged locally into `main` with `git merge --no-ff` (see WOW.md). Pull requests are not used yet; they come later.
-- Before committing, the solution must build and `aspire run` must start every resource healthy.
+- Foundation work is committed on `main`. From the first spec, one spec covers one or more related sub-features of one service (its Covers line) on one feature branch, merged locally into `main` with `git merge --no-ff` (see WOW.md). Pull requests are not used yet; they come later.
+- Before committing, the solution must build and `aspire run` must start every resource healthy. `dotnet test src/EshopClaude.sln --no-build` checks both through `AppHostFixture` (WOW.md, Standard Definition of Done).
 - The detailed scope lives in `_agenticdev/PROJECT.md` and the build order in `_agenticdev/PLAN.md`. Reference them, don't copy them.
 
 ## Way of working

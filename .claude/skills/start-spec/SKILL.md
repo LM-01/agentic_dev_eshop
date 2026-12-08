@@ -31,7 +31,7 @@ Start spec `$ARGUMENTS` (`<service> <NN>`), following `_agenticdev/WOW.md` cycle
    - Current branch is not `main` (next: switch to main).
    - Working tree has changes other than the spec file and `_agenticdev/microservices/README.md` (a new spec's status row lives there; next: commit or stash the rest).
    - Any `Depends on` entry (`<service>/NN`) is not Done in the README table (next: finish that spec first).
-   - The spec has a missing, empty or placeholder section (italic template text, `<...>` markers, "TBD"), or a Definition of Done line with no command and expected result (next: run `/new-spec <service> <NN>`).
+   - The spec has a missing, empty or placeholder section (italic template text, `<...>` markers, "TBD"; "None" is valid), a Definition of Done line with no command and expected result, Open questions other than "None", or a decision tagged `agent: needs confirmation` (next: run `/new-spec <service> <NN>`).
    - The spec's Status is not `Not started` (Done, or In progress, which means it was already started; next: `/finish-spec <service> <NN>`).
    - The branch from step 3 already exists (`git branch --list <name>`; next: switch to it, or delete it if it is stale).
 3. **Branch name.** Apply WOW.md: `feature/<service>-<NN>-<short-name>`, where `<short-name>` is the spec filename without `NN-` and `.md`.

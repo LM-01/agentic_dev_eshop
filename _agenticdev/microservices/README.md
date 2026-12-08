@@ -32,4 +32,4 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | web | [07 — Clear basket](web/07-clear-basket.md) | `feature/web-07-clear-basket` | Done (b3911d0) |
 | web | [08 — Order page](web/08-order-page.md) | `feature/web-08-order-page` | Done (fb0ba82) |
 | web | [09 — Advance status](web/09-advance-status.md) | `feature/web-09-advance-status` | Dropped |
-| web | [10 — Checkout page](web/10-checkout-page.md) | `feature/web-10-checkout-page` | Not started |
+| web | [10 — Checkout page](web/10-checkout-page.md) | `feature/web-10-checkout-page` | In progress |

@@ -1,50 +1,69 @@
 # web 10 — Checkout page
 
-**Status:** Not started
+**Status:** In progress
+**Covers:** the checkout call, the `/checkout` form, its empty state, and the link from `/basket`.
+**Plan review:** required
 
 ## Goal
-Let a visitor place an order from the basket at `/checkout`: show a summary, take name, email and address, make one call to Basket, and land on the order page. The Checkout link on the basket page arrives here, with the page it points to.
+Let a visitor place an order from the basket at `/checkout`: a summary, name, email and address, one call to Basket, then the order page.
 
 ## Depends on
 web/03, web/08, basket-api/01, basket-api/06
 
 ## Context
+- **Today:** `BasketClient`, `BasketResponse` (web/03) and `/orders/{Id}` (web/08). `POST /basket/checkout` returns `{orderId}`, 400 on a blank field or empty basket (basket-api/06).
+- **Decisions:**
+  - `EditForm` with `[Required]` on a form model and a `ValidationMessage` per field; whitespace-only counts as empty. Source: `user`.
+  - `CheckoutAsync` throws on any non-success; the page shows an error and keeps the basket. Source: `PROJECT.md §6, §8`.
+  - No automated Web test: Playwright is Phase 6, as in web/01–08. Source: `PROJECT.md §9`.
+
+## Open questions
+None.
 
 ## Scope
-- [ ] `BasketClient.CheckoutAsync(name, email, address)`, which calls `POST /basket/checkout` with `{name, email, address}` only and reads `{orderId}`.
-- [ ] `/checkout` shows a basket summary (lines and total from `GET /basket`) and a form with name, email and address, all required, and **Place order**. `data-testid` on each field and on the button.
+- [ ] `BasketClient.CheckoutAsync(name, email, address)` calls `POST /basket/checkout` with `{name, email, address}` only and reads `{orderId}`.
+- [ ] `/checkout` shows a basket summary (lines and total from `GET /basket`) and a form with name, email and address, all required, and **Place order**. `data-testid` on each field and the button.
 - [ ] Empty fields show validation messages and send nothing.
 - [ ] On success, go to `/orders/{orderId}`. On an error, show a message and leave the basket as it is.
 - [ ] With an empty basket, `/checkout` shows a message with a link to `/`.
-- [ ] A **Checkout** link on `/basket` that goes to `/checkout`.
+- [ ] A **Checkout** link on `/basket`.
 
 ## Data model
+Web's own records `CheckoutRequest(Name, Email, Address)` and `CheckoutResponse(OrderId)`. Nothing is stored.
 
 ## Explicit non-goals
-- No call to Ordering from this page: checkout is one call to Basket, and no page calls Ordering to create anything.
-- No price or total in the request. The summary shows what Basket returns, and no page asks Catalog for a price again.
+- No call to Ordering from this page, and no price or total in the request.
 - No email-format or length checks in Web beyond "required". Ordering owns those.
-- No retry, idempotency key or double-click guard beyond the Aspire defaults (the known gap in PROJECT.md §12, F19).
-- No orders list and no "my orders" page.
-- No page reads a database.
-- Nothing from the PROJECT.md "Out of scope" list is added: no login or identity, no payments, no deployment.
-- No change to Catalog.Api, Basket.Api, Ordering.Api or any project other than `EshopClaude.Web`.
+- No retry, idempotency key or double-click guard beyond the Aspire defaults (PROJECT.md §12, F19).
 
 ## Tasks
+1. **Client:** the two records and `CheckoutAsync` in `BasketClient.cs`.
+2. **Page:** `Checkout.razor` at `/checkout`: summary, `EditForm`, error message, empty-basket state, redirect.
+3. **Link:** the **Checkout** link in `Basket.razor`.
+4. **Verify and close:** run the Definition of Done, set Status to Done here and in the README, commit before the merge (WOW.md steps 7–8).
 
 ## Files touched
+| File | Change |
+|---|---|
+| `src/EshopClaude.Web/BasketClient.cs` | Modified: records and `CheckoutAsync` |
+| `src/EshopClaude.Web/Components/Pages/Checkout.razor` | New: `/checkout` page |
+| `src/EshopClaude.Web/Components/Pages/Basket.razor` | Modified: Checkout link |
+| `_agenticdev/microservices/` spec and README | Status only |
 
 ## Definition of Done
-- [ ] `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- [ ] Docker running, `dotnet test src/EshopClaude.sln --no-build` → all existing tests pass.
-- [ ] `aspire run` from `src/` → every resource Running and Healthy on the dashboard.
-- [ ] Setup: `DELETE http://localhost:5202/basket`. Browser, `/checkout` → the empty-basket message with a link to `/`.
-- [ ] Browser: add product 1 × 2 and product 3 × 1 on `/`, open `/basket`, click **Checkout** → `/checkout` shows both lines and the same total as `/basket`.
-- [ ] Browser: click **Place order** with every field empty → a validation message shows for each field, the URL stays `/checkout`, Dashboard → Traces shows no `POST /basket/checkout`, and `GET http://localhost:5202/basket` still has both lines.
-- [ ] Browser: fill Ada Lovelace, `ada@example.com`, `1 Analytical Way, London`, click **Place order** → the URL becomes `/orders/<guid>`, the order page shows the two lines, the same total as the summary and status `Submitted`. `GET http://localhost:5202/basket` → `{"items":[],"total":0}`.
-- [ ] Dashboard → Traces: the submit shows `webfrontend` → `POST /basket/checkout` on `basket-api` → `POST /orders` on `ordering-api` → postgres, and no `POST` from `webfrontend` straight to `ordering-api`.
-- [ ] pgAdmin Query Tool on `orderingdb`: `SELECT "CustomerName", "Status" FROM "Orders";` → includes `Ada Lovelace`, `Submitted`.
-- [ ] Failure: add a line, stop `ordering-api` in the dashboard, submit the form → an error message shows on the page, the URL stays `/checkout`, and `GET http://localhost:5202/basket` still has the line (it can take a while for the resilience retries to give up). Restart `ordering-api` afterwards.
-- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`. `src/EshopClaude.AppHost/` is untouched.
+**Automated (required):**
+- [ ] `git diff --stat main...HEAD` → changes only under `src/EshopClaude.Web/` and `_agenticdev/`; `src/EshopClaude.AppHost/` is untouched.
+
+**Manual (optional, demo):**
+- [ ] `aspire run` from `src/` → every resource Running and Healthy.
+- [ ] `DELETE http://localhost:5202/basket`, then `/checkout` → the empty-basket message with a link to `/`.
+- [ ] Add product 1 × 2 and 3 × 1 on `/`, click **Checkout** on `/basket` → `/checkout` shows both lines and the same total.
+- [ ] **Place order** with empty fields → a message per field, no `POST /basket/checkout` in Traces, the basket keeps both lines.
+- [ ] Submit Ada Lovelace, `ada@example.com`, `1 Analytical Way, London` → `/orders/<guid>` shows the two lines and status `Submitted`; `GET http://localhost:5202/basket` → `{"items":[],"total":0}`. Traces: `webfrontend` → basket-api → `POST /orders` on ordering-api, and no direct `POST` from `webfrontend` to ordering-api.
+- [ ] Stop `ordering-api`, add a line, submit → an error message, the URL stays, the basket keeps the line. Restart `ordering-api`.
+
+## Docs affected
+None.
 
 ## References
+PROJECT.md §6, §7, §8, §9; PLAN.md 5.3; basket-api/06; web/03, web/08.

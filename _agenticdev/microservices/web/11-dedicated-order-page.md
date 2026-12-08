@@ -1,6 +1,6 @@
 # web 11 — Dedicated order page
 
-**Status:** Not started
+**Status:** In progress
 **Covers:** An `/orders` list page and a nav link to it, so placed orders can be found in the UI.
 **Plan review:** required
 

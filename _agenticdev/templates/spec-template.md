@@ -2,7 +2,7 @@
 
 **Status:** Not started | In progress | Done (<sha>) | Dropped (<reason>)
 **Covers:** _The related sub-features this spec bundles, all in one service._
-**Plan review:** required | skip _(set by the user: `skip` only when the spec repeats a pattern a Done spec already built)_
+**Plan review:** required | skip
 
 ## Goal
 _One paragraph: why this exists and what it unlocks._
@@ -43,5 +43,3 @@ _The `PROJECT.md`, `PLAN.md` and `CLAUDE.md` sections this spec changes or makes
 
 ## References
 _The `PROJECT.md` and `PLAN.md` sections this spec implements, e.g. PROJECT.md §5.1, PLAN.md 3.1._
-
-_Size: at most 4 KB._

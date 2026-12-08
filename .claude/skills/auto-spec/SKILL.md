@@ -36,7 +36,7 @@ All phases run in this one session, so a file already read or written here is in
 1. **/new-spec.** Follow `new-spec`.
 2. **Gate one, only on open questions.** These checks are mechanical; never skip one on your own judgement. If Open questions is not "None" or a decision is tagged `agent: needs confirmation`: show me the spec path and those items, and stop. Otherwise print one line (path, Covers, Plan review, count of Automated and Manual DoD lines) and go on.
 3. **/start-spec.** Follow `start-spec`, up to its plan.
-4. **Gate two, only on Plan review `required`.** `required`: the plan is the gate; present it for my approval. On no, stop; the branch and spec commit stay. `skip`: print the plan and go on.
+4. **Gate two, only on Plan review `required`.** `required` (also when the line is missing or says anything but `skip`): the plan is the gate; present it for my approval. On no, stop; the branch and spec commit stay. `skip`: print the plan and go on.
 5. **/finish-spec.** Follow `finish-spec`, including its confirmation before the push.
 6. **Refusals.** If any phase refuses (a `Refused:` line, a failed preflight, or a stop on a Done or ambiguous spec), stop at once. Report which skill refused and why. Never work around it, and never run the next phase.
 7. **Close-out.** Print the report from `finish-spec` step 9 unchanged.

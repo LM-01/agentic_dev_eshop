@@ -38,7 +38,7 @@ Specs reference these and do not restate them.
 
 **Standard Definition of Done** (automated, required):
 - `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
-- Docker running, `dotnet test src/EshopClaude.sln --no-build` → all tests pass. `AppHostFixture` starts the AppHost and waits until every resource is healthy, so this is the automated `aspire run` health check.
+- Docker running, `dotnet test src/EshopClaude.sln --no-build` → all tests pass. `AppHostFixture` starts the AppHost and waits until every project resource (`catalog-api`, `ordering-api`, `basket-api`, `webfrontend`) is healthy, so this is the automated `aspire run` health check. Postgres and Redis are covered through the APIs that depend on them.
 - `git diff --stat main...HEAD` → changes only in the spec's service, its AppHost registration, `tests/EshopClaude.Tests/` and `_agenticdev/`.
 
 **Standing non-goals:**

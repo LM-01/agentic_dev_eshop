@@ -1,0 +1,53 @@
+@page "/orders"
+@inject OrderingClient Client
+
+<PageTitle>Orders</PageTitle>
+
+<h1>Orders</h1>
+
+@if (orders is null)
+{
+    <p>Loading…</p>
+}
+else if (orders.Count == 0)
+{
+    <p data-testid="orders-empty">
+        No orders yet. <a href="">Browse products</a>
+    </p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in orders)
+            {
+                <tr data-testid="orders-row">
+                    <td><a href="orders/@o.Id">@o.Id</a></td>
+                    <td>@o.CreatedAt.ToString("yyyy-MM-dd HH:mm 'UTC'")</td>
+                    <td>@o.CustomerName</td>
+                    <td>@o.Total.ToString("C")</td>
+                    <td><span class="badge bg-secondary">@o.Status</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    // Fully qualified: the Order page class in this namespace would otherwise shadow the DTO record.
+    private List<EshopClaude.Web.Order>? orders;
+
+    protected override async Task OnInitializedAsync()
+    {
+        orders = await Client.GetOrdersAsync();
+    }
+}

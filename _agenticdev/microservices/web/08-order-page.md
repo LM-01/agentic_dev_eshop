@@ -39,7 +39,7 @@ web/01, ordering-api/03
 
 ## Explicit non-goals
 - No **Advance status** button.
-- No "my orders" or orders list page, and no link to this page from the nav. It is reached by its URL, and later by the checkout redirect (web/10).
+- No orders list page and no nav link in this spec (added by web/11). The page is reached by its URL, by the checkout redirect (web/10) and from the orders list (web/11).
 - No edit, cancel or delete of an order.
 - Every amount shown comes from Ordering's response. No page asks Catalog for a price again and no price is sent to any service.
 - Checkout is one call to Basket. No page calls Ordering to create anything.

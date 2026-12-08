@@ -32,4 +32,12 @@ public class OrderingClient(HttpClient http)
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<Order>(ct);
     }
+
+    // All orders, in the order Ordering returns them (newest first). Any failure throws (PROJECT.md section 8).
+    public async Task<List<Order>> GetOrdersAsync(CancellationToken ct = default)
+    {
+        var response = await http.GetAsync("orders", ct);
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<List<Order>>(ct) ?? [];
+    }
 }

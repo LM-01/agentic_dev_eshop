@@ -43,6 +43,6 @@ Status: direction chosen, web specs not yet drafted. Product truth lives in `PRO
 ## 5. Constraints for the builders
 
 - Every existing `data-testid` is a contract. The plan's section 1 list was incomplete; the full list is in `ui-redesign-plan.md`.
-- No `.razor` coverage in the impeccable design hook yet. Add `{ "ext": ".razor", "engine": "html" }` under `detector.extensions` in `.impeccable/config.json` in a separate `chore/impeccable-razor` (not web/12, because it is outside the web diff scope) and check it fires.
+- No `.razor` coverage in the impeccable design hook yet. Add `{ "ext": ".razor", "engine": "html" }` under `detector.extensions` in `.impeccable/config.json` in a separate `improvement/11-impeccable-razor` (not web/12, because it is outside the web diff scope) and check it fires.
 - The seed images are 300x200, so they look soft when large. Keep cards at or below a 3:2 crop of about 320px wide.
 - Do not invent badges, ratings, stock, sale prices or urgency. The system has no data for them.

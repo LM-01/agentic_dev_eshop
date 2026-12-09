@@ -31,6 +31,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Before committing, the workspace must build and `aspire run` must start every resource healthy. `npm test` checks the second: its global setup starts the AppHost and waits until every resource in `tests/src/resources.ts` answers `/health` (WOW.md, Standard Definition of Done).
 - The detailed scope lives in `_agenticdev/PROJECT.md` and the build order in `_agenticdev/PLAN.md`. Reference them, don't copy them.
 - `_reference/` holds a finished example project (EShop on .NET) that used this workflow. Read it to see how specs, plans and retros looked. It is **not** a source of truth for this project.
+- `_research/` holds cited research notes written by `/research` (the `researcher` agent). They are reference material, not scope: decisions still name their source per Decisions.
 
 ## Way of working
 

@@ -1,6 +1,6 @@
 # improvement 03 — CLAUDE.md working style
 
-**Status:** In progress
+**Status:** Done (c99215c)
 **Branch:** `improvement/03-claude-md-working-style`
 
 ## Goal

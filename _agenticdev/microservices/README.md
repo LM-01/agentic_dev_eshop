@@ -8,4 +8,4 @@ One row per spec or agile improvement item. Update the status in the spec file a
 |---|---|---|---|
 | improvement | [01 — TypeScript template](improvement/01-typescript-template.md) | `improvement/01-typescript-template` | Done (9756936) |
 | improvement | [02 — Project bootstrap skills](improvement/02-project-bootstrap-skills.md) | `improvement/02-project-bootstrap-skills` | Done (ecdc522) |
-| improvement | [03 — CLAUDE.md working style](improvement/03-claude-md-working-style.md) | `improvement/03-claude-md-working-style` | In progress |
+| improvement | [03 — CLAUDE.md working style](improvement/03-claude-md-working-style.md) | `improvement/03-claude-md-working-style` | Done (c99215c) |

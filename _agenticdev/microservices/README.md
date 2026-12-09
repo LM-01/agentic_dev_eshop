@@ -34,3 +34,4 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | web | [09 — Advance status](web/09-advance-status.md) | `feature/web-09-advance-status` | Dropped |
 | web | [10 — Checkout page](web/10-checkout-page.md) | `feature/web-10-checkout-page` | Done (b4ac37f) |
 | web | [11 — Dedicated order page](web/11-dedicated-order-page.md) | `feature/web-11-dedicated-order-page` | Done (4393179) |
+| web | [12 — Design foundation and shell](web/12-design-foundation.md) | `feature/web-12-design-foundation` | In progress |

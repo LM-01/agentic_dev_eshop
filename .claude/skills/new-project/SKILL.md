@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Start a new project from this template. Turns a short idea into a filled-in _agenticdev/PROJECT.md (every _TBD_ replaced) and a CLAUDE.md adapted to it, after one round of questions. Markdown only; no branch, commit or code. Next step is /plan-project.
+description: Start a new project from this template. Turns a short idea into a filled-in _agenticdev/PROJECT.md (every _TBD_ replaced), after one round of questions. Markdown only; no branch, commit or code. Next step is /plan-project.
 argument-hint: <idea>
 disable-model-invocation: true
 ---
@@ -8,7 +8,7 @@ disable-model-invocation: true
 Set up the project described by `$ARGUMENTS`.
 
 ## Rules
-- Write only `_agenticdev/PROJECT.md` and `CLAUDE.md`. Never create a branch, commit, or touch `services/`, `aspire-apphost/`, `tests/` or package files.
+- Write only `_agenticdev/PROJECT.md`. Never create a branch, commit, or touch `CLAUDE.md`, `services/`, `aspire-apphost/`, `tests/` or package files. `CLAUDE.md` is project-neutral and reads the project from PROJECT.md.
 - Do not invent. Every decision names its source: `user` (from the idea or my answers), `PROJECT.md §x`, or `agent: needs confirmation`. A suggestion I did not confirm is never written as mine.
 - Never propose what `CLAUDE.md` puts out of scope: login, identity, payments, deployment.
 - Names: services are kebab-case AppHost resource names (e.g. `catalog-api`, `web`), the same as `services/<name>` and `_agenticdev/microservices/<name>/`.
@@ -24,7 +24,7 @@ Set up the project described by `$ARGUMENTS`.
    4. Calls: who calls whom (`A → B`), or "none".
    5. Frontend: a `web` app (React + Vite) with which pages, or none.
    Skip a question the idea already answers. Wait for the answers. An unanswered question takes its default, tagged `agent: needs confirmation`.
-4. **Confirm the files.** List the two files to write and a five-line summary (services, stores, calls, frontend, open items). Wait for yes.
+4. **Confirm.** Give a five-line summary (services, stores, calls, frontend, open items). Wait for yes.
 5. **Write `_agenticdev/PROJECT.md`.** Keep the template's headings and order; replace every `_TBD_`:
    - Title and summary paragraph; drop the "Template." note.
    - §1 Scope: Services, Data, Communication, Use cases and pages (use case → service → page or endpoint), Out of scope (keep login/identity, payments, deployment), Deliberately left out (what a builder might plausibly add but must not).
@@ -35,5 +35,4 @@ Set up the project described by `$ARGUMENTS`.
    - §6 Cross-service flows, §7 Frontend, §9 End-to-end test: content, or "None".
    - §8 and §10: keep the existing lines; add the project's conventions (ids, money, dates, validation) and checks.
    - Any `agent: needs confirmation` item goes inline where it applies and in a closing "Open questions" list.
-6. **Rewrite `CLAUDE.md`.** Start from the current file and keep every rule, command and convention. Change only project-specific lines, e.g. replace "Until PROJECT.md names them, the only service is the placeholder `sample-api`" with the services from §1, and drop the frontend/Playwright wording if there is no frontend.
-7. **Report.** Print the services, the open `agent: needs confirmation` items, and: "Next: answer the open items, then run `/plan-project`."
+6. **Report.** Print the services, the open `agent: needs confirmation` items, and: "Next: answer the open items, then run `/plan-project`."

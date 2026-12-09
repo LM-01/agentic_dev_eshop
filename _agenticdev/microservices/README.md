@@ -6,4 +6,4 @@ One row per spec or agile improvement item. Update the status in the spec file a
 
 | Service | Spec | Branch | Status |
 |---|---|---|---|
-| improvement | [01 — TypeScript template](improvement/01-typescript-template.md) | `improvement/01-typescript-template` | In progress |
+| improvement | [01 — TypeScript template](improvement/01-typescript-template.md) | `improvement/01-typescript-template` | Done (9756936) |

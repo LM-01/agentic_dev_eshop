@@ -20,10 +20,10 @@ Status: direction chosen, web specs not yet drafted. Product truth lives in `PRO
 | Product images stay random picsum for now: consistent crop, skeleton, fallback tile only | user |
 | Hero is facts only (name, one plain line, three true facts) | user |
 | Hero wording: "Everyday carry", "N useful things for your bag, desk and day.", "No account needed", "Check out with a name, email and address", "Your order gets its own page" | agent: needs confirmation |
-| Badge `data-testid` `nav-basket-count` | agent: needs confirmation |
-| Self-host the two fonts in `wwwroot` (no CDN) | agent: needs confirmation |
+| Badge `data-testid` `nav-basket-count`; the sum of line quantities, hidden at 0, refreshed after every basket change (web/12) | user |
+| Self-host the two fonts in `wwwroot` (no CDN) | user |
 
-## 3. Visual tokens (values from the approved prototype, all agent: needs confirmation until web/12)
+## 3. Visual tokens (values from the approved prototype, adopted as given in web/12: user)
 
 - Colour: chalk page `#F2F4F5`, card `#FFFFFF`, border `#D3D9DD`, ink `#14202B`, slate `#5B6672`, cobalt action `#2447D6` (hover `#1B38B0`), photo tint `#DDE5F5`, hover wash `#E6EAED`. Cobalt is the only action colour. White on cobalt is 7.1:1.
 - Type: **Young Serif** for brand, h1 and product names only. **Hanken Grotesk** for everything else. Prices are Hanken Grotesk 700, 1.5rem, tabular figures.
@@ -43,6 +43,6 @@ Status: direction chosen, web specs not yet drafted. Product truth lives in `PRO
 ## 5. Constraints for the builders
 
 - Every existing `data-testid` is a contract. The plan's section 1 list was incomplete; the full list is in `ui-redesign-plan.md`.
-- No `.razor` coverage in the impeccable design hook yet. Add `{ "ext": ".razor", "engine": "html" }` under `detector.extensions` in `.impeccable/config.json` in web/12 and check it fires.
+- No `.razor` coverage in the impeccable design hook yet. Add `{ "ext": ".razor", "engine": "html" }` under `detector.extensions` in `.impeccable/config.json` in a separate `chore/impeccable-razor` (not web/12, because it is outside the web diff scope) and check it fires.
 - The seed images are 300x200, so they look soft when large. Keep cards at or below a 3:2 crop of about 320px wide.
 - Do not invent badges, ratings, stock, sale prices or urgency. The system has no data for them.

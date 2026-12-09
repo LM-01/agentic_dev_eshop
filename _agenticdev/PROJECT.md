@@ -111,7 +111,7 @@ Ordering.Api stays simple: plain CRUD over orders with no business workflow. It 
 Failure: if Ordering fails, the error propagates (500), the basket stays, and nothing is compensated or retried beyond the Aspire default resilience handler.
 
 ## 7. Storefront (Blazor Server, Interactive Server)
-Layout nav: brand, Products, Basket, Orders.
+Layout: top bar with the brand, Products, Basket (with a count of the items in it) and Orders; footer.
 | Page | Route | Content / actions |
 |---|---|---|
 | Products | `/` | Grid of cards (image, name, description, price) with **Add to cart** (adds quantity 1). |

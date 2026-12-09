@@ -19,7 +19,7 @@ Constraints that shape every spec:
   - Basket: `basket-empty`, `basket-line`, `basket-line-name`, `basket-line-unit-price`, `basket-line-quantity`, `basket-line-total`, `basket-line-remove`, `basket-total`, `basket-checkout`, `basket-clear`.
   - Checkout: `checkout-empty`, `checkout-line`, `checkout-line-name`, `checkout-line-unit-price`, `checkout-line-quantity`, `checkout-line-total`, `checkout-total`, `checkout-name`, `checkout-email`, `checkout-address`, `checkout-error`, `checkout-submit`.
   - Orders and Order: `orders-empty`, `orders-row`, `order-not-found`, `order-id`, `order-status`, `order-date`, `order-customer`, `order-line`, `order-total`.
-  - New in web/12 (agent: needs confirmation): `nav-basket-count`.
+  - New in web/12 (user): `nav-basket-count`.
 - No new behaviour a spec does not ask for. Anything beyond restyling (for example a free-shipping bar) is a named decision with a source.
 - Stale sections go in each spec's Docs affected: `PROJECT.md` §7 ("Grid of cards", sidebar nav) and `PLAN.md` 5.1.
 
@@ -52,7 +52,7 @@ Known friction (verify in the first spec, do not assume):
 | chore | `chore/add-ui-skills` | Commit the skills/agents already on this branch, `skills-lock.json` | none |
 | chore | `chore/playwright-baseline` | `Microsoft.Playwright` in the test project, buyer-journey test, viewport and overflow checks, screenshot helper (PROJECT.md §9). Tests only. | blazor |
 | chore | `chore/ui-direction` | `PRODUCT.md` (short: users, tone, mode, pointer to `PROJECT.md`), a design brief, chosen direction. **No code.** | shape, ui-ux-pro-max, frontend-design, prototype |
-| web/12 | Design foundation and shell | Tokens (color, type scale, spacing, radius), replace the sidebar with a top bar with basket count badge, restyled buttons and forms, footer, 404/error, `.razor` detector extension | impeccable layout/typeset/colorize |
+| web/12 | Design foundation and shell | Tokens (color, type scale, spacing, radius), replace the sidebar with a top bar with basket count badge, restyled buttons and forms, footer, 404/error (the `.razor` detector extension is a separate `chore/impeccable-razor`) | impeccable layout/typeset/colorize |
 | web/13 | Storefront home | Hero with value props, product card redesign, loading skeletons, add-to-cart feedback | plan-ui-change, impeccable |
 | web/14 | Basket | Line cards, quantity stepper, order summary (no free-shipping bar, decided) | impeccable, emil-design-eng |
 | web/15 | Checkout and confirmation | Form polish, inline validation, trust signals, order summary beside the form | impeccable harden/clarify |

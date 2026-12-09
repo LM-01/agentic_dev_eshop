@@ -1,5 +1,6 @@
 @page "/basket"
 @inject BasketClient Client
+@inject BasketState State
 
 <PageTitle>Basket</PageTitle>
 
@@ -69,15 +70,18 @@ else
         }
 
         basket = await Client.UpdateQuantityAsync(line.ProductId, quantity);
+        State.Set(basket);
     }
 
     private async Task OnRemoveClicked(BasketLine line)
     {
         basket = await Client.RemoveItemAsync(line.ProductId);
+        State.Set(basket);
     }
 
     private async Task OnClearClicked()
     {
         basket = await Client.ClearAsync();
+        State.Set(basket);
     }
 }

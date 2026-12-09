@@ -2,6 +2,7 @@
 @using System.ComponentModel.DataAnnotations
 @inject BasketClient Client
 @inject NavigationManager Nav
+@inject BasketState State
 
 <PageTitle>Checkout</PageTitle>
 
@@ -87,16 +88,22 @@ else
     {
         error = null;
 
+        Guid orderId;
+
         try
         {
-            var orderId = await Client.CheckoutAsync(form.Name!, form.Email!, form.Address!);
-            Nav.NavigateTo($"/orders/{orderId}");
+            orderId = await Client.CheckoutAsync(form.Name!, form.Email!, form.Address!);
         }
         catch (HttpRequestException)
         {
             // Basket keeps the basket when checkout fails, so the form and the summary stay as they are.
             error = "We couldn't place your order. Your basket is unchanged; please try again.";
+            return;
         }
+
+        // Outside the try: the order is placed, so a failed refresh must not say the basket is unchanged.
+        await State.RefreshAsync();
+        Nav.NavigateTo($"/orders/{orderId}");
     }
 
     // [Required] rejects null, empty and whitespace-only values; no other check is made in Web.

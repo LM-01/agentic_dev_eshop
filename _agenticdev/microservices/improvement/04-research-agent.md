@@ -1,17 +1,17 @@
 # improvement 04 — Research agent
 
-**Status:** In progress
+**Status:** Done (374321d)
 **Branch:** `improvement/04-research-agent`
 
 ## Goal
 Research any topic (an API, a library, a legal or compliance question) from its primary sources and keep a cited note in the repo that can later become a skill (source: user). `/research <topic>` runs a `researcher` subagent that writes `_research/<slug>/REPORT.md`.
 
 ## Scope
-- [ ] `.claude/agents/researcher.md`: tools WebSearch, WebFetch, Read, Write, Edit, Glob, Grep (no Bash); writes only under `_research/<slug>/`; cites every claim.
-- [ ] `.claude/skills/research/SKILL.md`: `disable-model-invocation: true`; modes `guide` (≤ ~1,500 words) and `--brief` (≤ ~500 words) (source: user); never branches or commits.
-- [ ] `_research/README.md`: note index; notes are reference, not scope.
-- [ ] Notes have skill-ready frontmatter (`name`, `description`) (source: user).
-- [ ] One CLAUDE.md bullet on `_research/`.
+- [x] `.claude/agents/researcher.md`: tools WebSearch, WebFetch, Read, Write, Edit, Glob, Grep (no Bash); writes only under `_research/<slug>/`; cites every claim.
+- [x] `.claude/skills/research/SKILL.md`: `disable-model-invocation: true`; modes `guide` (≤ ~1,500 words) and `--brief` (≤ ~500 words) (source: user); never branches or commits.
+- [x] `_research/README.md`: note index; notes are reference, not scope.
+- [x] Notes have skill-ready frontmatter (`name`, `description`) (source: user).
+- [x] One CLAUDE.md bullet on `_research/`.
 
 ## Explicit non-goals
 `/research-to-skill` conversion (later item, source: user); scheduled re-research; running research on this branch; any service, AppHost or test change.

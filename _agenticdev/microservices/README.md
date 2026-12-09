@@ -10,3 +10,4 @@ One row per spec or agile improvement item. Update the status in the spec file a
 | improvement | [02 — Project bootstrap skills](improvement/02-project-bootstrap-skills.md) | `improvement/02-project-bootstrap-skills` | Done (ecdc522) |
 | improvement | [03 — CLAUDE.md working style](improvement/03-claude-md-working-style.md) | `improvement/03-claude-md-working-style` | Done (c99215c) |
 | improvement | [04 — Research agent](improvement/04-research-agent.md) | `improvement/04-research-agent` | Done (374321d) |
+| improvement | [05 — Project document](improvement/05-project-document.md) | `improvement/05-project-document` | Done (7485e2b) |

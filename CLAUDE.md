@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture rules
 
-- Microservices written in TypeScript, orchestrated by the Aspire **TypeScript AppHost** (`aspire-apphost/apphost.mts`). The services, their data stores and who calls whom are defined in `_agenticdev/PROJECT.md` §1–§2. Until PROJECT.md names them, the only service is the placeholder `sample-api`.
+- Microservices written in TypeScript, orchestrated by the Aspire **TypeScript AppHost** (`aspire-apphost/apphost.mts`). The services, their data stores and who calls whom are defined in `_agenticdev/PROJECT.md` §1–§2; the template ships with only the placeholder `sample-api`. This file stays project-neutral: project specifics go in PROJECT.md, not here.
 - Database per service: no service reads another service's data store.
 - Services talk over synchronous HTTP through Aspire service discovery unless PROJECT.md says otherwise.
 - Out of scope unless PROJECT.md says otherwise: login, identity, payments, deployment. Don't propose them.
@@ -13,6 +13,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Never build behaviour a spec does not ask for, and never add an exception to `_agenticdev/PROJECT.md` on your own. Put it in the spec's Open questions as `agent: needs confirmation` and ask.
 - Never write an agent suggestion as the user's decision (no "by my decision"). Each decision in a spec names its source: `PROJECT.md §x`, `user`, or `agent: needs confirmation`.
+
+## Working style
+
+- Aim for working, verified results. Finish what you start, or say plainly what is left and why.
+- Treat problems as solvable: when something fails, find the cause and try the next reasonable fix before stopping.
+- Keep an even tone. No flattery, hype or filler apologies; report good and bad news the same way.
+- Report what happened, not what was hoped: a failed check comes with its output, a skipped step is named.
+- Decide on evidence (the spec, the code, test output), not habit or preference. When there is a choice, give one recommendation and its main trade-off.
+- If a request conflicts with a spec or a rule here, or looks like a mistake, say so once with the reason, then follow the user's decision.
+- Ask only when blocked on a decision that is the user's (see Decisions); otherwise take the conventional default and say which one.
+- Keep changes small and in scope. Anything else becomes a noted follow-up, not extra work.
 
 ## Workflow
 

@@ -1,6 +1,6 @@
 # Microservices spec status
 
-One row per spec. Update the status in the spec file and here when a spec is Done (WOW.md, cycle step 8).
+One row per spec or agile improvement item. Update the status in the spec file and here when one is Done (WOW.md, cycle step 8). `improvement` rows are work outside any service (WOW.md, Agile improvement).
 
 **Reviewer trial** (retrospective 2026-12-07, action 5): 3 of 5 specs reviewed, 3 findings (web/12: 3 in the first round, all fixed). `/finish-spec` updates this line; at 5 specs with 0 findings, drop the review step.
 
@@ -35,3 +35,16 @@ One row per spec. Update the status in the spec file and here when a spec is Don
 | web | [10 — Checkout page](web/10-checkout-page.md) | `feature/web-10-checkout-page` | Done (b4ac37f) |
 | web | [11 — Dedicated order page](web/11-dedicated-order-page.md) | `feature/web-11-dedicated-order-page` | Done (4393179) |
 | web | [12 — Design foundation and shell](web/12-design-foundation.md) | `feature/web-12-design-foundation` | Done (0ca94c7) |
+| improvement | 01 — Spec skills token cost | `chore/spec-skills-token-cost` | Done (eef683d) |
+| improvement | 02 — Integration smoke-tester agent | `chore/integration-smoke-tester-agent` | Done (72657e4) |
+| improvement | 03 — Integration journey and failure table | `chore/integration-journey-and-failure-table` | Done (40327e7) |
+| improvement | 04 — Web spec backlog | `chore/web-spec-backlog` | Done (e3c35b4) |
+| improvement | 05 — Drop web 04 and 09 | `chore/drop-web-04-09` | Done (bfe852b) |
+| improvement | 06 — Retrospective actions (2026-12-07) | `chore/retro` | Done (713099e) |
+| improvement | 07 — Add UI skills | `chore/add-ui-skills` | Done (ec5a699) |
+| improvement | 08 — UI direction (Hybrid) | `chore/ui-direction` | Done (5fff9e1) |
+| improvement | 09 — Playwright baseline | `chore/playwright-baseline` | Done (59b551a) |
+| improvement | 10 — Agile improvement track | `chore/improvement-track` | Done (49ac2f9) |
+| improvement | 11 — Impeccable razor detector | `improvement/11-impeccable-razor` | Not started (spec not yet written) |
+
+Improvement rows 01 to 10 were started before the `improvement` folder existed, so they have no spec file; the sha is the branch tip and the branch kept its old `chore/` name.

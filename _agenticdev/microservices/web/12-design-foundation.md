@@ -5,7 +5,7 @@
 **Plan review:** required
 
 ## Goal
-The storefront is still the starter template. This lays the Hybrid foundation later web specs build on and reinstates the basket count dropped in web/04. Page content is not redesigned here.
+The storefront is still the starter template. This lays the Hybrid foundation later web specs build on and reinstates the basket count dropped in web/04.
 
 ## Depends on
 web/11
@@ -22,7 +22,7 @@ web/11
   - A scoped state service owns the count, refreshed after every basket change (add, quantity, remove, clear, checkout): `user`.
   - Footer: brand name and the three nav links, no copy: `user`.
   - 404 "Page not found" and error "Something went wrong", each linking to `/`; the starter's Development-mode text goes: `user`.
-  - The `.razor` detector extension is a separate `chore/impeccable-razor`: `user`.
+  - The `.razor` detector extension is a separate `improvement/11-impeccable-razor`: `user`.
 
 ## Open questions
 None.
@@ -55,7 +55,7 @@ None.
 | `src/EshopClaude.Web/Components/Layout/` | Top bar, footer; sidebar removed |
 | `src/EshopClaude.Web/` | `BasketState.cs`, `Program.cs`, pages: count, 404, error |
 | `tests/EshopClaude.Tests/Ui/` | Badge test |
-| `_agenticdev/` | Docs below; README status |
+| `_agenticdev/` | Docs; status |
 
 ## Definition of Done
 **Automated (required):**

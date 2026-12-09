@@ -15,23 +15,34 @@ How the team and Claude Code deliver work on this repository. Scope is in `PROJE
 - The spec is the first commit on the branch, before any code.
 - Merge into main with `git merge --no-ff`, then delete the branch.
 - Feature branches stay local and are never pushed.
-- Work that is not a spec (tooling, docs, process) goes on `chore/<short-name>`, branched from main, merged with `--no-ff` and deleted the same way.
-- A chore that drops, renames or changes the scope of something greps `PROJECT.md`, `PLAN.md`, `CLAUDE.md` and the open specs for every name it changes, and fixes each hit in the same chore.
+- Work that is not a service spec (tooling, tests, docs, design direction, process) is an **agile improvement** item. It goes on `improvement/<NN>-<short-name>`, branched from main, spec first, merged with `--no-ff` and deleted the same way (see Agile improvement).
+- An improvement item that drops, renames or changes the scope of something greps `PROJECT.md`, `PLAN.md`, `CLAUDE.md` and the open specs for every name it changes, and fixes each hit in the same item.
 - No direct commits to main.
 
 ## Folder layout
 ```
 _agenticdev/
-  templates/spec-template.md        # every spec follows this
+  templates/spec-template.md        # every service spec follows this
+  templates/improvement-template.md # every improvement item follows this
   microservices/
-    README.md                       # status table for all specs
+    README.md                       # status table for all specs and improvement items
     <service>/NN-<short-name>.md    # e.g. catalog-api/01-product-schema.md
+    improvement/NN-<short-name>.md  # e.g. improvement/11-impeccable-razor.md
 ```
-- `<service>` is one of `catalog-api`, `basket-api`, `ordering-api`, `web`, matching the AppHost resource names for the APIs.
+- `<service>` is one of `catalog-api`, `basket-api`, `ordering-api`, `web`, matching the AppHost resource names for the APIs. `improvement` is not a service: it is the folder for work outside any service.
 - Specs are numbered per service (`01`, `02`, …) in build order. Once a spec is merged, its number never changes.
 - A dropped spec keeps its number and is marked `Dropped (<reason>)`.
 - Every spec follows `_agenticdev/templates/spec-template.md` and stays at or under 4 KB.
 - `_agenticdev/microservices/README.md` holds the status table for all specs. Update it in the same change as any spec that is added, split or renamed.
+
+## Agile improvement
+The work that makes delivery better but belongs to no service: test tooling, skills and agents, design direction, process and docs. It is tracked like a spec so it is not lost.
+- Numbered `01`, `02`, … in the order started, in `improvement/`, with a row in the README status table (service column `improvement`).
+- Follows `_agenticdev/templates/improvement-template.md` (shorter than the spec template) and stays at or under 2 KB.
+- The spec is the first commit on `improvement/<NN>-<short-name>`; merge with `--no-ff` and delete the branch, as for a feature branch. No Plan review gate and no compliance reviewer unless the item asks for one.
+- It may touch any path, but only those listed in its **Files touched**. Its diff-scope check is `git diff --stat main...HEAD` → only those paths. It never changes a service's behaviour; that is a service spec.
+- Standard Definition of Done: the build and `dotnet test` lines below apply when the item touches `src/` or `tests/`; docs-only items run the grep checks they list.
+- Items merged before this folder existed (under the old branch name `chore/`) are listed in the table as Done rows without a spec file; the branch names stay as they were.
 
 ## Standing rules for every spec
 Specs reference these and do not restate them.
@@ -39,7 +50,7 @@ Specs reference these and do not restate them.
 **Standard Definition of Done** (automated, required):
 - `dotnet build src/EshopClaude.sln` → `Build succeeded` with 0 errors.
 - Docker running, `dotnet test src/EshopClaude.sln --no-build` → all tests pass. `AppHostFixture` starts the AppHost and waits until every project resource (`catalog-api`, `ordering-api`, `basket-api`, `webfrontend`) is healthy, so this is the automated `aspire run` health check. Postgres and Redis are covered through the APIs that depend on them.
-- `git diff --stat main...HEAD` → changes only in the spec's service, its AppHost registration, `tests/EshopClaude.Tests/` and `_agenticdev/`.
+- `git diff --stat main...HEAD` → changes only in the spec's service, its AppHost registration, `tests/EshopClaude.Tests/` and `_agenticdev/` (improvement items use their own Files touched list instead).
 
 **Standing non-goals:**
 - Nothing from the PROJECT.md "Out of scope" list: no login or identity, no payments, no deployment.

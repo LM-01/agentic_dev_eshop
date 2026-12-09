@@ -14,6 +14,8 @@ builder.Services.AddHttpClient<CatalogClient>(c => c.BaseAddress = new Uri("http
 builder.Services.AddHttpClient<BasketClient>(c => c.BaseAddress = new Uri("https+http://basket-api"));
 builder.Services.AddHttpClient<OrderingClient>(c => c.BaseAddress = new Uri("https+http://ordering-api"));
 
+builder.Services.AddScoped<BasketState>();
+
 builder.Services.AddOutputCache();
 
 var app = builder.Build();
@@ -24,6 +26,8 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
+app.UseStatusCodePagesWithReExecute("/not-found");
 
 app.UseHttpsRedirection();
 

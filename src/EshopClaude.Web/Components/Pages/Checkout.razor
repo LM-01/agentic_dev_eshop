@@ -2,6 +2,7 @@
 @using System.ComponentModel.DataAnnotations
 @inject BasketClient Client
 @inject NavigationManager Nav
+@inject BasketState State
 
 <PageTitle>Checkout</PageTitle>
 
@@ -90,6 +91,7 @@ else
         try
         {
             var orderId = await Client.CheckoutAsync(form.Name!, form.Email!, form.Address!);
+            await State.RefreshAsync();
             Nav.NavigateTo($"/orders/{orderId}");
         }
         catch (HttpRequestException)

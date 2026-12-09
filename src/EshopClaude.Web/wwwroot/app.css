@@ -1,27 +1,160 @@
+/* Fonts: self-hosted, latin subsets (see fonts/LICENSE.txt). */
+@font-face {
+    font-family: 'Young Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/young-serif-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Hanken Grotesk';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/hanken-grotesk-latin-wght.woff2') format('woff2');
+}
+
+/* Design tokens: values from _agenticdev/design/storefront-direction.md section 3. */
+:root {
+    --eshop-page: #F2F4F5;
+    --eshop-card: #FFFFFF;
+    --eshop-border: #D3D9DD;
+    --eshop-ink: #14202B;
+    --eshop-slate: #5B6672;
+    --eshop-cobalt: #2447D6;
+    --eshop-cobalt-hover: #1B38B0;
+    --eshop-tint: #DDE5F5;
+    --eshop-wash: #E6EAED;
+
+    --eshop-font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --eshop-font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+
+    --eshop-radius-card: 10px;
+    --eshop-radius-control: 8px;
+    --eshop-touch: 44px;
+    --eshop-step: 0.25rem;
+    --eshop-max-width: 80rem;
+
+    --eshop-color-time: 150ms;
+    --eshop-press-time: 120ms;
+
+    /* Bootstrap reads these, so its components pick up the tokens without any markup change. */
+    --bs-body-font-family: var(--eshop-font-body);
+    --bs-body-color: var(--eshop-ink);
+    --bs-body-bg: var(--eshop-page);
+    --bs-secondary-color: var(--eshop-slate);
+    --bs-border-color: var(--eshop-border);
+    --bs-link-color-rgb: 36, 71, 214;
+    --bs-link-hover-color-rgb: 27, 56, 176;
+    --bs-border-radius: var(--eshop-radius-control);
+    --bs-border-radius-lg: var(--eshop-radius-card);
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: var(--eshop-font-body);
+    color: var(--eshop-ink);
+    background-color: var(--eshop-page);
 }
 
-a, .btn-link {
-    color: #006bb7;
+h1, .brand {
+    font-family: var(--eshop-font-display);
+    font-weight: 400;
 }
 
-.btn-primary {
-    color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-.content {
-    padding-top: 1.1rem;
+h1 {
+    font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+    margin-bottom: calc(var(--eshop-step) * 5);
 }
 
 h1:focus {
     outline: none;
+}
+
+a, .btn-link {
+    color: var(--eshop-cobalt);
+}
+
+a:hover, .btn-link:hover {
+    color: var(--eshop-cobalt-hover);
+}
+
+/* One visible focus ring for every control, replacing the starter's blue glow. */
+:focus-visible {
+    outline: 2px solid var(--eshop-cobalt);
+    outline-offset: 2px;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: none;
+}
+
+.btn {
+    --bs-btn-border-radius: var(--eshop-radius-control);
+    min-height: var(--eshop-touch);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    transition: background-color var(--eshop-color-time), border-color var(--eshop-color-time), color var(--eshop-color-time), transform var(--eshop-press-time);
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-sm {
+    min-height: var(--eshop-touch);
+}
+
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--eshop-cobalt);
+    --bs-btn-border-color: var(--eshop-cobalt);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--eshop-cobalt-hover);
+    --bs-btn-hover-border-color: var(--eshop-cobalt-hover);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--eshop-cobalt-hover);
+    --bs-btn-active-border-color: var(--eshop-cobalt-hover);
+    --bs-btn-disabled-bg: var(--eshop-cobalt);
+    --bs-btn-disabled-border-color: var(--eshop-cobalt);
+}
+
+.form-control {
+    min-height: var(--eshop-touch);
+    border-radius: var(--eshop-radius-control);
+    border-color: var(--eshop-border);
+    background-color: var(--eshop-card);
+    color: var(--eshop-ink);
+    transition: border-color var(--eshop-color-time);
+}
+
+.form-control:focus {
+    border-color: var(--eshop-cobalt);
+    background-color: var(--eshop-card);
+    color: var(--eshop-ink);
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.card {
+    --bs-card-bg: var(--eshop-card);
+    --bs-card-border-color: var(--eshop-border);
+    --bs-card-border-radius: var(--eshop-radius-card);
+    --bs-card-inner-border-radius: calc(var(--eshop-radius-card) - 1px);
+}
+
+.table {
+    --bs-table-bg: var(--eshop-card);
+    --bs-table-color: var(--eshop-ink);
+    --bs-table-border-color: var(--eshop-border);
+}
+
+.alert {
+    border-radius: var(--eshop-radius-control);
 }
 
 .valid.modified:not([type=checkbox]) {
@@ -33,7 +166,17 @@ h1:focus {
 }
 
 .validation-message {
-    color: #e50000;
+    color: #b00020;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn, .form-control {
+        transition: none;
+    }
+
+    .btn:active {
+        transform: none;
+    }
 }
 
 .blazor-error-boundary {

@@ -1,29 +1,51 @@
-﻿<script type="module" src="@Assets["Components/Layout/NavMenu.razor.js"]"></script>
+﻿@implements IDisposable
+@inject BasketState State
 
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">EshopClaude</a>
-    </div>
-</div>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="">EshopClaude</a>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
-
-<div id="nav-scrollable" class="nav-scrollable">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+        <nav class="topnav" aria-label="Main">
+            <NavLink href="" Match="NavLinkMatch.All">
                 Products
             </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="basket" data-testid="nav-basket">
+            <NavLink href="basket" data-testid="nav-basket">
                 Basket
+                @if (State.Count > 0)
+                {
+                    <span class="nav-count" data-testid="nav-basket-count">@State.Count</span>
+                    <span class="visually-hidden">items in basket</span>
+                }
             </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="orders" data-testid="nav-orders">
+            <NavLink href="orders" data-testid="nav-orders">
                 Orders
             </NavLink>
-        </div>
-    </nav>
-</div>
+        </nav>
+    </div>
+</header>
+
+@code {
+    // The count is read while prerendering and handed to the interactive circuit, so the badge does not
+    // vanish and come back when the circuit connects.
+    [PersistentState]
+    public int? PersistedCount { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (PersistedCount is { } count)
+        {
+            State.Restore(count);
+        }
+        else
+        {
+            await State.RefreshAsync();
+            PersistedCount = State.Count;
+        }
+
+        State.Changed += OnCountChanged;
+    }
+
+    private void OnCountChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.Changed -= OnCountChanged;
+}

@@ -1,6 +1,7 @@
 ﻿@page "/"
 @inject CatalogClient Catalog
 @inject BasketClient Basket
+@inject BasketState State
 
 <PageTitle>Products</PageTitle>
 
@@ -31,5 +32,9 @@
         products = await Catalog.GetProductsAsync();
     }
 
-    private Task AddToCartAsync(int productId) => Basket.AddItemAsync(productId, 1);
+    private async Task AddToCartAsync(int productId)
+    {
+        await Basket.AddItemAsync(productId, 1);
+        await State.RefreshAsync();
+    }
 }

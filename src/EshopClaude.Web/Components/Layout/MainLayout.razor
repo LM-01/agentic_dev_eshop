@@ -1,15 +1,24 @@
 ﻿@inherits LayoutComponentBase
 
 <div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+    <NavMenu />
 
     <main>
-        <article class="content px-4">
+        <article class="content">
             @Body
         </article>
     </main>
+
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <span class="brand">EshopClaude</span>
+            <nav aria-label="Footer">
+                <a href="">Products</a>
+                <a href="basket">Basket</a>
+                <a href="orders">Orders</a>
+            </nav>
+        </div>
+    </footer>
 </div>
 
 <div id="blazor-error-ui">

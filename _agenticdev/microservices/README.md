@@ -44,7 +44,7 @@ One row per spec or agile improvement item. Update the status in the spec file a
 | improvement | 07 — Add UI skills | `chore/add-ui-skills` | Done (ec5a699) |
 | improvement | 08 — UI direction (Hybrid) | `chore/ui-direction` | Done (5fff9e1) |
 | improvement | 09 — Playwright baseline | `chore/playwright-baseline` | Done (59b551a) |
-| improvement | 10 — Agile improvement track | `chore/improvement-track` | In progress |
+| improvement | 10 — Agile improvement track | `chore/improvement-track` | Done (49ac2f9) |
 | improvement | 11 — Impeccable razor detector | `improvement/11-impeccable-razor` | Not started (spec not yet written) |
 
 Improvement rows 01 to 10 were started before the `improvement` folder existed, so they have no spec file; the sha is the branch tip and the branch kept its old `chore/` name.

@@ -21,8 +21,9 @@ allowed-tools:
   - Bash(git commit:*)
   - Bash(git merge:*)
   - Bash(git push:*)
-  - Bash(dotnet build:*)
-  - Bash(dotnet test:*)
+  - Bash(npm run build:*)
+  - Bash(npm run typecheck:*)
+  - Bash(npm test:*)
 ---
 
 Run spec `$ARGUMENTS` (`<service> <NN>`) end to end.

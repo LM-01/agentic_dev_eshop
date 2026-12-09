@@ -1,0 +1,21 @@
+{
+  "name": "data-vault",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "services/*",
+    "tests"
+  ],
+  "scripts": {
+    "setup": "npm install && npm --prefix aspire-apphost install",
+    "build": "npm run aspire:build && npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspace tests",
+    "aspire:start": "npm --prefix aspire-apphost run aspire:start",
+    "aspire:build": "npm --prefix aspire-apphost run aspire:build",
+    "aspire:dev": "npm --prefix aspire-apphost run aspire:dev"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

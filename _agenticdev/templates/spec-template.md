@@ -11,7 +11,7 @@ _One paragraph: why this exists and what it unlocks._
 _Specs that must already be merged to main, as `<service>/NN`, or "nothing"._
 
 ## Context
-_Today: at most four bullets naming the types, endpoints and helpers this builds on (not how they behave). Decisions: each decision once, with its reason in a few words and its source: `PROJECT.md §x`, `user`, or `agent: needs confirmation`. Behaviour and contracts only: queries, method names and test names belong in the plan._
+_Today: at most four bullets naming the types, routes and helpers this builds on (not how they behave). Decisions: each decision once, with its reason in a few words and its source: `PROJECT.md §x`, `user`, or `agent: needs confirmation`. Behaviour and contracts only: queries, function names and test names belong in the plan._
 
 ## Open questions
 _Every `agent: needs confirmation` item and anything still to decide, or "None". A spec with open questions is not buildable._
@@ -29,14 +29,14 @@ _Only items specific to this spec, or "None". The standing non-goals in WOW.md a
 _Numbered steps, ending with "Verify and close" (WOW.md cycle steps 7–8)._
 
 ## Files touched
-_Table of path and a short phrase per change: one service plus its AppHost registration._
+_Table of path and a short phrase per change: `services/<service>/…`, its AppHost registration, `tests/…`._
 
 ## Definition of Done
 _The standard DoD in WOW.md always applies; don't restate it. Each line has the exact command or request and the expected result, in one form. No test counts._
 
-**Automated (required):** _tests (`dotnet test src/EshopClaude.sln --no-build --filter ...`) and other commands the agent runs. Done requires every line to pass._
+**Automated (required):** _tests (`npm test -- src/<file>.test.ts` or `npm test -- -t "<name>"`) and other commands the agent runs. Done requires every line to pass._
 
-**Manual (optional, demo):** _dashboard, pgAdmin, browser or trace checks, or "None". Not required for Done._
+**Manual (optional, demo):** _dashboard, browser or trace checks, or "None". Not required for Done._
 
 ## Docs affected
 _The `PROJECT.md`, `PLAN.md` and `CLAUDE.md` sections this spec changes or makes stale, or "None"._

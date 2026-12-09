@@ -1,6 +1,6 @@
 # web 12 — Design foundation and shell
 
-**Status:** In progress
+**Status:** Done (0ca94c7)
 **Covers:** Design tokens and fonts, a top bar with a basket count badge, a footer, restyled base controls, and 404 and error pages.
 **Plan review:** required
 
@@ -28,11 +28,11 @@ web/11
 None.
 
 ## Scope
-- [ ] Tokens, self-hosted fonts, base styles for headings, buttons, forms and tables.
-- [ ] Top bar (`nav-basket`, `nav-orders` kept) replacing the sidebar; footer.
-- [ ] Scoped count state and badge, refreshed from Home, Basket and Checkout.
-- [ ] 404 view and error page.
-- [ ] A UI test for the badge; the stale docs below.
+- [x] Tokens, self-hosted fonts, base styles for headings, buttons, forms and tables.
+- [x] Top bar (`nav-basket`, `nav-orders` kept) replacing the sidebar; footer.
+- [x] Scoped count state and badge, refreshed from Home, Basket and Checkout.
+- [x] 404 view and error page.
+- [x] A UI test for the badge; the stale docs below.
 
 ## Data model
 None.
@@ -59,10 +59,10 @@ None.
 
 ## Definition of Done
 **Automated (required):**
-- `dotnet test src/EshopClaude.sln --no-build --filter "FullyQualifiedName~Ui"` → buyer journey and overflow tests pass at 375, 768 and 1280 px; the badge test passes (shows the quantity sum after an add, follows a quantity change, absent after clear).
-- `git grep -ohE 'data-testid="[a-z-]+"' -- src/EshopClaude.Web | sort -u` → every id in `ui-redesign-plan.md` §1 plus `nav-basket-count`.
-- `git grep -nE "fonts\.(googleapis|gstatic)" -- src/EshopClaude.Web` → no match.
-- `git diff main...HEAD -- src/EshopClaude.AppHost src/EshopClaude.Catalog.Api src/EshopClaude.Basket.Api src/EshopClaude.Ordering.Api .impeccable` → empty.
+- [x] `dotnet test src/EshopClaude.sln --no-build --filter "FullyQualifiedName~Ui"` → buyer journey and overflow tests pass at 375, 768 and 1280 px; the badge test passes (shows the quantity sum after an add, follows a quantity change, absent after clear).
+- [x] `git grep -ohE 'data-testid="[a-z-]+"' -- src/EshopClaude.Web | sort -u` → every id in `ui-redesign-plan.md` §1 plus `nav-basket-count`.
+- [x] `git grep -nE "fonts\.(googleapis|gstatic)" -- src/EshopClaude.Web` → no match.
+- [x] `git diff main...HEAD -- src/EshopClaude.AppHost src/EshopClaude.Catalog.Api src/EshopClaude.Basket.Api src/EshopClaude.Ordering.Api .impeccable` → empty.
 
 **Manual (optional, demo):**
 - Browser: Tab through the top bar → focus ring; `/nope` → 404 view.

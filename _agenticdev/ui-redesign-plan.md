@@ -1,6 +1,6 @@
 # UI redesign plan: from flat Blazor to a sales-driven storefront
 
-Status: direction chosen (Hybrid, see `design/storefront-direction.md`). `chore/ui-direction` is done. No web spec is drafted yet; numbering below is still a proposal.
+Status: direction chosen (Hybrid, see `design/storefront-direction.md`). `chore/ui-direction` and `chore/playwright-baseline` are done. No web spec is drafted yet; numbering below is still a proposal.
 
 ## 1. Why, and what "done" looks like
 
@@ -188,7 +188,7 @@ and show me proposed rules before writing any.
 
 Required: standard DoD (build, `dotnet test --no-build`, `git diff --stat` scoped), plus:
 - Playwright buyer-journey test passes (from `chore/playwright-baseline`).
-- Overflow check passes at 375, 768 and 1280 px.
+- Overflow check passes at 375, 768 and 1280 px. Known baseline defect (found by `chore/playwright-baseline`): `/basket` and `/orders` overflow at 375 px with the starter tables. `LayoutTests.KnownOverflowAt375` skips them; web/14 removes `"/basket"`, web/16 removes `"/orders"`, and the set must be empty by web/18.
 - `git grep` finds every `data-testid` in the contract.
 - `git diff main...HEAD -- src/EshopClaude.AppHost src/EshopClaude.Catalog.Api src/EshopClaude.Basket.Api src/EshopClaude.Ordering.Api` is empty.
 
@@ -210,4 +210,4 @@ Categories and filtering; search; product detail page with `CatalogClient.GetPro
 
 1. ~~Commit the skills chore and merge it.~~ Done.
 2. ~~`chore/ui-direction`; resolve open questions 2 to 5.~~ Done (this chore).
-3. Run `chore/playwright-baseline`, then draft web/12 with `/new-spec`.
+3. ~~Run `chore/playwright-baseline`.~~ Done. Then draft web/12 with `/new-spec`.

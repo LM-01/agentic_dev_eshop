@@ -54,7 +54,7 @@ main {
 #blazor-error-ui {
     background: var(--eshop-card);
     color: var(--eshop-ink);
-    border-top: 2px solid #b00020;
+    border-top: 2px solid #e50000;
     bottom: 0;
     box-shadow: 0 -1px 4px rgba(20, 32, 43, 0.15);
     display: none;

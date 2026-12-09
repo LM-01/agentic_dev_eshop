@@ -166,7 +166,7 @@ a:hover, .btn-link:hover {
 }
 
 .validation-message {
-    color: #b00020;
+    color: #e50000;
 }
 
 @media (prefers-reduced-motion: reduce) {

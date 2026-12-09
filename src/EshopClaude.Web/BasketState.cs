@@ -14,9 +14,6 @@ public class BasketState(BasketClient client)
         Set(await client.GetBasketAsync(ct));
     }
 
-    // Restores a count read during prerendering, without a call and without raising Changed.
-    public void Restore(int count) => Count = count;
-
     // For callers that already hold the updated basket, so no second call is needed.
     public void Set(BasketResponse basket)
     {

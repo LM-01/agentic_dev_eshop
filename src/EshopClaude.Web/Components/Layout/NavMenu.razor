@@ -25,23 +25,9 @@
 </header>
 
 @code {
-    // The count is read while prerendering and handed to the interactive circuit, so the badge does not
-    // vanish and come back when the circuit connects.
-    [PersistentState]
-    public int? PersistedCount { get; set; }
-
     protected override async Task OnInitializedAsync()
     {
-        if (PersistedCount is { } count)
-        {
-            State.Restore(count);
-        }
-        else
-        {
-            await State.RefreshAsync();
-            PersistedCount = State.Count;
-        }
-
+        await State.RefreshAsync();
         State.Changed += OnCountChanged;
     }
 

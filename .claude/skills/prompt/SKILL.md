@@ -12,7 +12,7 @@ Turn the idea `$ARGUMENTS` into the best prompt possible, ready to copy.
 ## Rules
 - Generate only. Change no files and run nothing before step 7.
 - Use only real names. Never invent a path, project, endpoint or spec; if you could not find it, don't cite it.
-- Never propose anything `CLAUDE.md` puts out of scope (login, identity, payments, deployment, API gateway, message broker).
+- Never propose anything `CLAUDE.md` or `_agenticdev/PROJECT.md` puts out of scope (login, identity, payments, deployment, and the PROJECT.md "Out of scope" and "Deliberately left out" lists).
 
 ## Steps
 1. **Input.** If `$ARGUMENTS` is empty, ask "What do you want the prompt to do?" and stop.
@@ -23,9 +23,9 @@ Turn the idea `$ARGUMENTS` into the best prompt possible, ready to copy.
    - **Goal:** one or two sentences: the outcome and why it matters.
    - **Context / Role:** what the executor must know, with real file paths and doc sections to read first.
    - **Requirements:** numbered, concrete, testable.
-   - **Constraints:** the rules that apply (for this repo: one service per change plus its AppHost registration, Minimal APIs, DTOs as records, no shared contracts project, no data volumes, `net10.0`).
+   - **Constraints:** the rules that apply (for this repo: one service per change plus its AppHost registration, TypeScript strict ESM, Hono APIs with `/health`, request/response types owned by each consumer, no shared contracts package, no data volumes).
    - **Out of scope:** what a builder might plausibly add but must not.
-   - **Done when:** checks with the exact command or request and the expected result (for code: `dotnet build EshopClaude.sln` passes, `aspire run` shows every resource healthy, an HTTP request and its expected response).
+   - **Done when:** checks with the exact command or request and the expected result (for code: `npm run build` exits 0, `npm test` passes with every resource healthy, an HTTP request and its expected response).
    - **Output format:** what the executor should return.
    - Coding tasks end with: "Start in plan mode; propose a plan and wait for approval."
 

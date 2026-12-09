@@ -20,8 +20,9 @@ allowed-tools:
   - Bash(git commit:*)
   - Bash(git merge:*)
   - Bash(git push:*)
-  - Bash(dotnet build:*)
-  - Bash(dotnet test:*)
+  - Bash(npm run build:*)
+  - Bash(npm run typecheck:*)
+  - Bash(npm test:*)
 ---
 
 Repository state at invocation (empty means none):
@@ -46,9 +47,9 @@ Finish spec `$ARGUMENTS` (`<service> <NN>`), following `_agenticdev/WOW.md` cycl
    - `PASS`: carry on. Its NOT CHECKABLE items are the ones step 4 covers.
    - `FAIL`: fix each violation that is inside the spec's scope on this branch, commit with explicit paths (subject `Implement <service>/<NN> <title>: review fixes`), then call the agent once more the same way. Still `FAIL`, or a violation you cannot fix inside the spec's scope (a spec or architecture problem): stop here, report the findings, merge nothing.
    - The agent refuses (dirty tree or wrong branch): fix that and call it again. Any other failure to get an answer: stop and report it. Never skip this step.
-4. **Verify.** Run `dotnet build src/EshopClaude.sln -nologo -v q -clp:ErrorsOnly`; stop on any error (rerun without the quiet flags only if you need the detail to understand a failure). An `MSB3027`/`MSB3021` "file is locked" error means an `aspire run` is still running: ask me to stop it, then build again; do not retry before that. Then run the standard Definition of Done (WOW.md) and every Automated line of the spec:
-   - Add `--no-build` to every `dotnet test`: the solution was just built. The test run's `AppHostFixture` is the `aspire run` health check.
-   - Do not ask me about Manual lines; they are optional demos. List them in the report as `manual, not run`. A spec without the Automated/Manual split: `aspire run`, dashboard, pgAdmin, `.http`, browser and trace lines count as Manual, every other line as Automated.
+4. **Verify.** Run `npm run build`; stop on any TypeScript error. If `npm test` fails because a port (from `tests/src/resources.ts`) is already in use, an `aspire run` is still running: ask me to stop it, then test again; do not retry before that. Then run the standard Definition of Done (WOW.md) and every Automated line of the spec:
+   - `npm test` starts the AppHost in its global setup and waits for every resource's `/health`: that is the `aspire run` health check.
+   - Do not ask me about Manual lines; they are optional demos. List them in the report as `manual, not run`. A spec without the Automated/Manual split: `aspire run`, dashboard, `curl` demos, browser and trace lines count as Manual, every other line as Automated.
    - Tick `- [x]` the Scope items and each Automated line as it passes. Any failure stops the skill here; report it, merge nothing.
 5. **Mark Done.** Only after Verify passes, and before the merge so `main` gets no direct commit, change the spec's `**Status:**` from `In progress` to `Done (<sha>)` using `git rev-parse --short HEAD`.
 6. **README.** Change this spec's row in `_agenticdev/microservices/README.md` from `In progress` to the same status, and update its **Reviewer trial** line: one more spec, plus the number of violations in the first review round. At 5 specs with 0 findings, say in the report that the trial says to drop the review step.

@@ -16,7 +16,7 @@ _Only items someone might plausibly add, or "None". No service behaviour change 
 _Table of path and a short phrase. This list is the diff-scope check._
 
 ## Definition of Done
-**Automated (required):** _commands with the expected result, e.g. build and `dotnet test --no-build` when `src/` or `tests/` is touched, or a grep that finds nothing stale. `git diff --stat main...HEAD` lists only the Files touched._
+**Automated (required):** _commands with the expected result, e.g. `npm run build` and `npm test` when code is touched, or a grep that finds nothing stale. `git diff --stat main...HEAD` lists only the Files touched._
 
 **Manual (optional):** _what to look at, or "None"._
 

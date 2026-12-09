@@ -28,13 +28,6 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
-    "blazor": {
-      "commit": "48582730a55eac3504a0fec990aeabce958452aa",
-      "computedHash": "de8aa5f454cfe330c0e502d3faa78583761484edde58f1c108799f6238338237",
-      "skillPath": "catalog/Frameworks/Blazor/skills/blazor/SKILL.md",
-      "source": "managedcode/dotnet-skills",
-      "sourceType": "github"
-    },
     "break-ui": {
       "commit": "fba220cc17cf5699e925e6b7eac006c36eed0d00",
       "computedHash": "f089f3663e197fb4e106249df70e815a96e3236520a2e1c0919d1694816baca8",
@@ -103,13 +96,6 @@
       "computedHash": "2f55a258f185314d585cb6a3514a66c15e9cfc8cd45c936284c4fb7374603d7e",
       "skillPath": "skills/mobile-native/SKILL.md",
       "source": "emilkowalski/skills",
-      "sourceType": "github"
-    },
-    "plan-ui-change": {
-      "commit": "be664fd4c036057473bf46a31023b243a45e00d4",
-      "computedHash": "4a0b011071e8a0ae2ee964e5c75ac27e21218cdc8b3a22dd8f04a774bf89ee3f",
-      "skillPath": "plugins/dotnet-blazor/skills/plan-ui-change/SKILL.md",
-      "source": "dotnet/skills",
       "sourceType": "github"
     },
     "prototype": {
